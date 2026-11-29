@@ -1,8 +1,9 @@
 use sqlx::PgPool;
 use uuid::Uuid;
 use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 
-#[derive(sqlx::FromRow)]
+#[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 pub struct Profile {
     pub id: Uuid,
     pub display_name: Option<String>,

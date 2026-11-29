@@ -1,9 +1,12 @@
 use sqlx::PgPool;
 use uuid::Uuid;
 use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 
 // FromRow benötigt, um Datenbankabfrage in Struct zu mappen
-#[derive(sqlx::FromRow)]
+// Serialize und Deserialize benötigt, um Struct in JSON zu konvertieren und umgekehrt
+//Debug benötigt, um Struct in der Konsole auszugeben
+#[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 // Struct für das Kalenderereignis mit allen Spalten
 pub struct CalendarEvent {
     pub id: Uuid, // Universally Unique Identifier

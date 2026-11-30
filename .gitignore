@@ -1,3 +1,7 @@
 /target
+.env
+**/.env
 backend/data/*
 !backend/data/.gitkeep
+
+Cargo.lock

@@ -1,16 +1,17 @@
 use sqlx::PgPool;
 use uuid::Uuid;
 use chrono::{DateTime, Utc};
+use serde::{Serialize, Deserialize};
 
-#[derive(sqlx::FromRow)]
+#[derive(sqlx::FromRow, Serialize, Deserialize)]
 
 pub struct Habit {
     pub id: Uuid,
     pub user_id: Uuid,
     pub name: String,
-    pub description: Option<String>,
+    pub description: String,
     pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    
 }
 
 pub async fn list_habits(pool: &PgPool, user_id: Uuid) -> Result<Vec<Habit>, sqlx::Error> {

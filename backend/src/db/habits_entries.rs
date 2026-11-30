@@ -1,15 +1,16 @@
 use sqlx::PgPool;
 use uuid::Uuid;
 use chrono::{DateTime, Utc};
+use serde::{Serialize, Deserialize};
 
-#[derive(sqlx::FromRow)]
+#[derive(sqlx::FromRow, Serialize, Deserialize)]
 pub struct HabitEntry {
     pub id: Uuid,
     pub user_id: Uuid,
     pub habit_id: Uuid,
-    pub date: DateTime<Utc>,
+    pub entry_date: DateTime<Utc>,
     pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub completed: bool,
 }
 
 pub async fn list_habit_entries(pool: &PgPool, user_id: Uuid) -> Result<Vec<HabitEntry>, sqlx::Error> {
@@ -17,7 +18,7 @@ pub async fn list_habit_entries(pool: &PgPool, user_id: Uuid) -> Result<Vec<Habi
         "SELECT *
          FROM public.habits_entries
          WHERE user_id = $1
-         ORDER BY date",
+         ORDER BY entry_date",
     )
     .bind(user_id)
     .fetch_all(pool)

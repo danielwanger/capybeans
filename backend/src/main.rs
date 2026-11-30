@@ -2,6 +2,7 @@ mod db;
 
 use sqlx::postgres::PgPoolOptions;
 
+// tokio::main benötigt, um asynchrone Funktionen im main auszuführen
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();

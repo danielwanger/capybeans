@@ -4,6 +4,10 @@ use uuid::Uuid;
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
 
+// API-Konfiguration
+const API_URL: &str = "http://127.0.0.1:3000/api/habits";
+const TEST_USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
+
 #[derive(Debug, Clone, Deserialize)]
 struct Habit {
     id: String,
@@ -14,7 +18,7 @@ struct Habit {
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct CalenderEvent {
+struct CalendarEvent {
     id: Uuid,
     user_id: Uuid,
     title: String,
@@ -32,28 +36,28 @@ enum AppState {
     HabitTracker,
     Settings,
     Kalendar,
-    ToDo
+    ToDo,
 }
 
 // Autor: Luise
 // Startet Dioxus-Anwendung
 fn main() {
-    dioxus::launch(HabitTracker);
+    dioxus::launch(habit_tracker);
 }
 
 // Hauptkomponente der Benutzeroberfläche
-pub fn HabitTracker() -> Element {
+pub fn habit_tracker() -> Element {
 
     // Autor: Divjot
     let mut app_state = use_signal (|| AppState :: Dashboard);
-    let user = "User";
 
     // Autor: Luise
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
     let habits = use_resource(move || async move {
-        let response = reqwest::get(
-            "http://127.0.0.1:3000/api/habits?user_id=f5e38787-7b80-44cd-94e8-0b0a7c8632ff"
-        )
+        let url = format!("{API_URL}?user_id={TEST_USER_ID}");
+
+        // HTTP-Anfrage an das Backend senden
+        let response = reqwest::get(&url)
         .await
         .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
 
@@ -107,7 +111,7 @@ pub fn HabitTracker() -> Element {
                 onclick: move |_| {
                     app_state.set(AppState :: Kalendar);
                 },
-                "Kalendar"
+                "Calendar"
             }
 
             button {

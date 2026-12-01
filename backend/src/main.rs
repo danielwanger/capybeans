@@ -3,7 +3,7 @@ mod models;
 mod route;
 mod db;
 use sqlx::postgres::PgPoolOptions;
-use tower_http::cors:CorsLayer;
+use tower_http::cors::CorsLayer;
 
 // tokio::main benötigt, um asynchrone Funktionen im main auszuführen
 #[tokio::main]

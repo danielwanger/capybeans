@@ -4,20 +4,17 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-axum = "0.8"
-
-tokio = { version = "1", features = ["full"] }
-
-serde = { version = "1", features = ["derive"] }
-
-sqlx = { version = "0.8", features = [
+sqlx = {version = "0.8", features = [
     "runtime-tokio-rustls",
     "postgres",
-    "uuid"
-] }
-
-uuid = { version = "1", features = ["serde"] }
-
+    "uuid",
+    "chrono",
+    "migrate",
+    "macros"
+]}
+tokio = {version = "1", features = ["full"]}
 dotenvy = "0.15"
-
+uuid = { version = "1.29.3", features = ["serde"] }
+chrono = { version = "0.4.45", features = ["serde"] }
+serde = { version = "1.0.229", features = ["derive"] }
 tower-http = { version = "0.6", features = ["cors"] }

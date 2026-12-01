@@ -24,12 +24,12 @@ pub struct Habit {
 }
 
 // asynchrone Funktion, die einen Vektor mit allen Gewohnheiten ausspuckt pro User
-
+// filtert nach  übergebender user_id, $1 = Platzhalter für .bind()
 pub async fn list_habits(pool: &PgPool, user_id: Uuid) -> Result<Vec<Habit>, sqlx::Error> {
     sqlx::query_as::<_, Habit>(
         "SELECT *
          FROM public.habits
-         WHERE user_id = $1 // filtert nach  übergebender user_id, $1 = Platzhalter für .bind()
+         WHERE user_id = $1 
          ORDER BY created_at",
     )
     .bind(user_id)

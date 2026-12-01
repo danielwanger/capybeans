@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 // FromRow benötigt, um Datenbankabfrage in Struct zu mappen
 // Serialize und Deserialize benötigt, um Struct in JSON zu konvertieren und umgekehrt
-//Debug benötigt, um Struct in der Konsole auszugeben
+// Debug benötigt, um Struct in der Konsole auszugeben
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 // Struct für das Kalenderereignis mit allen Spalten
 pub struct CalendarEvent {
@@ -20,6 +20,7 @@ pub struct CalendarEvent {
 }
 
 // asynchrone Funktion, die einen Vektor mit allen Kalenderereignissen ausspuckt pro User
+// leiht sich PgPool
 pub async fn list_events(pool: &PgPool, user_id: Uuid) -> Result<Vec<CalendarEvent>, sqlx::Error> {
     // Abfrage, die alle Kalenderereignisse für einen Nutzer abruft und als Struct returned
     sqlx::query_as::<_, CalendarEvent>(

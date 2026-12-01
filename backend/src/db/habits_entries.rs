@@ -13,6 +13,7 @@ pub struct HabitEntry {
     pub completed: bool,
 }
 
+// asynchrone Funktion, die einen Vektor mit allen HabitEntries ausspuckt pro User
 pub async fn list_habit_entries(pool: &PgPool, user_id: Uuid) -> Result<Vec<HabitEntry>, sqlx::Error> {
     sqlx::query_as::<_, HabitEntry>(
         "SELECT *

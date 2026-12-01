@@ -1,6 +1,4 @@
 /target
-.env
 backend/data/*
 !backend/data/.gitkeep
-
 .env

@@ -1,14 +1,14 @@
 use sqlx::PgPool;
 use uuid::Uuid;
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Utc, naive};
 use serde::{Serialize, Deserialize};
 
-#[derive(sqlx::FromRow, Serialize, Deserialize)]
+#[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 pub struct HabitEntry {
     pub id: Uuid,
     pub user_id: Uuid,
     pub habit_id: Uuid,
-    pub entry_date: DateTime<Utc>,
+    pub entry_date: naive::NaiveDate,
     pub created_at: DateTime<Utc>,
     pub completed: bool,
 }

@@ -5,6 +5,14 @@ edition = "2024"
 
 [dependencies]
 dioxus = "0.7"
+reqwest = {version = "0.12", features = ["json"]}
+serde = {version = "1", features = ["derive"]}
+sqlx = {version = "0.8", features = [
+    "uuid",
+    "chrono"
+]}
+uuid = {version = "1.29.3", features = ["serde"]}
+chrono = {version = "0.4.45", features = ["serde"]}
 
 [features]
 default = ["web"]

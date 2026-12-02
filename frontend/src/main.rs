@@ -1,58 +1,60 @@
 //  Autor: Luise
-use dioxus::prelude::*;
-use uuid::Uuid;
-use chrono::{DateTime, Utc};
-use serde::Deserialize;
+mod habit_tracker;
 
-#[derive(Debug, Clone, Deserialize)]
-struct Habit {
-    id: String,
-    user_id: String,
-    name: String,
-    description: Option<String>,
-    created_at: DateTime<Utc>,
+use chrono::{DateTime, Utc};
+use dioxus::prelude::*;
+use habit_tracker::HabitTracker;
+use serde::Deserialize;
+use uuid::Uuid;
+
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct Habit {
+    pub id: String,
+    pub user_id: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub created_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct CalenderEvent {
-    id: Uuid,
-    user_id: Uuid,
-    title: String,
-    description: Option<String>,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
-    all_day: bool,
-    created_at: DateTime<Utc>,
+pub struct CalenderEvent {
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub title: String,
+    pub description: Option<String>,
+    pub starts_at: DateTime<Utc>,
+    pub ends_at: DateTime<Utc>,
+    pub all_day: bool,
+    pub created_at: DateTime<Utc>,
 }
 
 // Autor: Divjot
-#[derive (Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 enum AppState {
     Dashboard,
     HabitTracker,
     Settings,
     Kalendar,
-    ToDo
+    ToDo,
 }
 
 // Autor: Luise
 // Startet Dioxus-Anwendung
 fn main() {
-    dioxus::launch(HabitTracker);
+    dioxus::launch(App);
 }
 
 // Hauptkomponente der Benutzeroberfläche
-pub fn HabitTracker() -> Element {
-
+pub fn App() -> Element {
     // Autor: Divjot
-    let mut app_state = use_signal (|| AppState :: Dashboard);
+    let mut app_state = use_signal(|| AppState::Dashboard);
     let user = "User";
 
     // Autor: Luise
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
     let habits = use_resource(move || async move {
         let response = reqwest::get(
-            "http://127.0.0.1:3000/api/habits?user_id=f5e38787-7b80-44cd-94e8-0b0a7c8632ff"
+            "http://127.0.0.1:3000/api/habits?user_id=f5e38787-7b80-44cd-94e8-0b0a7c8632ff",
         )
         .await
         .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
@@ -95,7 +97,7 @@ pub fn HabitTracker() -> Element {
                 },
                 "Dashboard"
             }
-            
+
             button {
                 onclick: move |_| {
                     app_state.set(AppState :: HabitTracker);
@@ -124,7 +126,7 @@ pub fn HabitTracker() -> Element {
                 "Settings"
             }
         }
-        
+
         // Autor: Luise
         div {
             class: "content",
@@ -136,22 +138,13 @@ pub fn HabitTracker() -> Element {
                     h2 {"Dashboard"}
                     p {"Complete view of HabitTracker"}
                 },
-                
+
                 // Autor: Luise
                 AppState :: HabitTracker => rsx! {
                     h2 {"Add a Habit"}
-                    
                     match habits_data {
                         Some(Ok(habits)) => rsx! {
-                            //Ladet Habits und gibt sie aus
-                            for habit in habits {
-                                div {
-                                    h3 { "{habit.name}" }
-                                    p {
-                                        "{habit.description.as_deref().unwrap_or(\"Keine Beschreibung\")}"
-                                    }
-                                }
-                            }
+                            HabitTracker {habits}
                         },
 
                         Some(Err(error)) => rsx! {
@@ -161,7 +154,7 @@ pub fn HabitTracker() -> Element {
                         None => rsx! {
                             p { "Habits werden geladen..." }
                         }
-                    }   
+                    }
                 },
 
                 AppState :: Settings => rsx! {
@@ -181,4 +174,4 @@ pub fn HabitTracker() -> Element {
             }
         }
     }
-} 
+}

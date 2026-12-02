@@ -1,9 +1,11 @@
 //  Autor: Luise
 mod habit_tracker;
+mod profile;
 
 use chrono::{DateTime, Utc};
 use dioxus::prelude::*;
 use habit_tracker::HabitTracker;
+use profile::Profile;
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -24,6 +26,7 @@ struct CalendarEvent {
 enum AppState {
     Dashboard,
     HabitTracker,
+    Profile,
     Settings,
     Kalendar,
     ToDo,
@@ -90,6 +93,13 @@ pub fn App() -> Element {
                 },
                 "Settings"
             }
+
+            button {
+                onclick: move |_| {
+                    app_state.set(AppState :: Profile)
+                },
+                "Profile"
+            }
         }
 
         // Autor: Luise
@@ -122,6 +132,10 @@ pub fn App() -> Element {
                 AppState :: ToDo => rsx! {
                     h2 {"ToDo"}
                     p {"Capybara will help you add ToDo"}
+                },
+
+                AppState :: Profile => rsx! {
+                    Profile {}
                 }
             }
         }

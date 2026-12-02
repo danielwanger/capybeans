@@ -3,12 +3,12 @@ use serde::Deserialize;
 use chrono::{DateTime, Utc};
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
-pub struct Habit {
-    pub id: String,
-    pub user_id: String,
-    pub name: String,
-    pub description: Option<String>,
-    pub created_at: DateTime<Utc>,
+struct Habit {
+    id: String,
+    user_id: String,
+    name: String,
+    description: Option<String>,
+    created_at: DateTime<Utc>,
 }
 
 #[component]

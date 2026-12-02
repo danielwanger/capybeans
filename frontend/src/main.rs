@@ -8,15 +8,15 @@ use serde::Deserialize;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct CalendarEvent {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub title: String,
-    pub description: Option<String>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
-    pub all_day: bool,
-    pub created_at: DateTime<Utc>,
+struct CalendarEvent {
+    id: Uuid,
+    user_id: Uuid,
+    title: String,
+    description: Option<String>,
+    starts_at: DateTime<Utc>,
+    ends_at: DateTime<Utc>,
+    all_day: bool,
+    created_at: DateTime<Utc>,
 }
 
 // Autor: Divjot

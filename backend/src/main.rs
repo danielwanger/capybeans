@@ -1,5 +1,3 @@
-mod query_handler;
-mod models;
 mod route;
 mod db;
 use sqlx::postgres::PgPoolOptions;

@@ -1,3 +1,6 @@
+/*
+Der folgende Code ist veraltet:
+
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -17,3 +20,4 @@ pub struct CalendarEvent {
     pub description: Option<String>,
 }
 
+*/

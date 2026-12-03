@@ -1,3 +1,6 @@
+/*
+Der folgende Code ist veraltet:
+
 use axum::{
     extract::{Query, State},
     http::StatusCode,
@@ -62,3 +65,4 @@ pub async fn get_events(
     Ok(Json(events))
 }
 
+*/

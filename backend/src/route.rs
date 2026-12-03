@@ -1,17 +1,16 @@
+use crate::db::{calendar, habits, habits_entries, profiles};
 use axum::{
-    routing::get, 
-    Router,
+    Json, Router,
     extract::{Query, State},
     http::StatusCode,
-    Json,
+    routing::get,
 };
-use sqlx::PgPool;
 use serde::Deserialize;
+use sqlx::PgPool;
 use uuid::Uuid;
-use crate::db::{calendar, habits, habits_entries, profiles};
 
 #[derive(Deserialize)]
-struct UserQuery{
+struct UserQuery {
     user_id: Uuid,
 }
 

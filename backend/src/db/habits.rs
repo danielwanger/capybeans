@@ -7,7 +7,7 @@ use uuid::Uuid;
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 
 pub struct Habit {
-    pub id: Uuid,
+    pub id: i64,
     pub user_id: Uuid,
     pub name: String,
     pub description: String,

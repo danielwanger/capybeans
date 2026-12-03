@@ -9,8 +9,8 @@ use uuid::Uuid;
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 // Struct für das Kalenderereignis mit allen Spalten
 pub struct CalendarEvent {
-    pub id: Uuid, // Universally Unique Identifier
-    pub user_id: Uuid,
+    pub id: i64,
+    pub user_id: Uuid, // Universally Unique Identifier, bleibt so, weil auf auth.users.id von Supabase verweist
     pub title: String,
     pub description: Option<String>,
     pub starts_at: DateTime<Utc>,

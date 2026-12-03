@@ -5,9 +5,9 @@ use uuid::Uuid;
 
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 pub struct HabitEntry {
-    pub id: Uuid,
+    pub id: i64,
     pub user_id: Uuid,
-    pub habit_id: Uuid,
+    pub habit_id: i64,
     pub entry_date: naive::NaiveDate,
     pub created_at: DateTime<Utc>,
     pub completed: bool,

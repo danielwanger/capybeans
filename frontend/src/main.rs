@@ -1,3 +1,6 @@
+
+mod calendars;
+
 //  Autor: Luise
 use dioxus::prelude::*;
 use uuid::Uuid;
@@ -17,17 +20,7 @@ struct Habit {
     created_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
-struct CalendarEvent {
-    id: Uuid,
-    user_id: Uuid,
-    title: String,
-    description: Option<String>,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
-    all_day: bool,
-    created_at: DateTime<Utc>,
-}
+
 
 // Autor: Divjot
 #[derive (Clone, PartialEq)]

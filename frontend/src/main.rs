@@ -10,8 +10,8 @@ const TEST_USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 
 #[derive(Debug, Clone, Deserialize)]
 struct Habit {
-    id: String,
-    user_id: String,
+    id: i64,
+    user_id: Uuid,
     name: String,
     description: Option<String>,
     created_at: DateTime<Utc>,
@@ -19,7 +19,7 @@ struct Habit {
 
 #[derive(Debug, Clone, Deserialize)]
 struct CalendarEvent {
-    id: Uuid,
+    id: i64,
     user_id: Uuid,
     title: String,
     description: Option<String>,

@@ -53,7 +53,7 @@ pub fn App() -> Element {
         }
 
         h1 {
-            "Habit Tracker"
+            "CapyBeans"
         }
 
         // Autor: Divjot

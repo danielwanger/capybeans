@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Clone, Deserialize)]
 struct CalendarEvent {
-    id: Uuid,
+    id: i64,
     user_id: Uuid,
     title: String,
     description: Option<String>,

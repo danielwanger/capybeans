@@ -1,8 +1,11 @@
+mod calendar_logic;
+mod calendars;
+
 //  Autor: Luise
-use dioxus::prelude::*;
-use uuid::Uuid;
 use chrono::{DateTime, Utc};
+use dioxus::prelude::*;
 use serde::Deserialize;
+use uuid::Uuid;
 
 // API-Konfiguration
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
@@ -17,20 +20,8 @@ struct Habit {
     created_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
-struct CalendarEvent {
-    id: Uuid,
-    user_id: Uuid,
-    title: String,
-    description: Option<String>,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
-    all_day: bool,
-    created_at: DateTime<Utc>,
-}
-
 // Autor: Divjot
-#[derive (Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 enum AppState {
     Dashboard,
     HabitTracker,
@@ -47,9 +38,8 @@ fn main() {
 
 // Hauptkomponente der Benutzeroberfläche
 pub fn habit_tracker() -> Element {
-
     // Autor: Divjot
-    let mut app_state = use_signal (|| AppState :: Dashboard);
+    let mut app_state = use_signal(|| AppState::Dashboard);
 
     // Autor: Luise
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
@@ -58,8 +48,8 @@ pub fn habit_tracker() -> Element {
 
         // HTTP-Anfrage an das Backend senden
         let response = reqwest::get(&url)
-        .await
-        .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
+            .await
+            .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
 
         // Überprüft, ob der Server geantwortet hat
         let response = response
@@ -99,7 +89,7 @@ pub fn habit_tracker() -> Element {
                 },
                 "Dashboard"
             }
-            
+
             button {
                 onclick: move |_| {
                     app_state.set(AppState :: HabitTracker);
@@ -128,7 +118,7 @@ pub fn habit_tracker() -> Element {
                 "Settings"
             }
         }
-        
+
         // Autor: Luise
         div {
             class: "content",
@@ -140,11 +130,11 @@ pub fn habit_tracker() -> Element {
                     h2 {"Dashboard"}
                     p {"Complete view of HabitTracker"}
                 },
-                
+
                 // Autor: Luise
                 AppState :: HabitTracker => rsx! {
                     h2 {"Add a Habit"}
-                    
+
                     match habits_data {
                         Some(Ok(habits)) => rsx! {
                             //Ladet Habits und gibt sie aus
@@ -165,7 +155,7 @@ pub fn habit_tracker() -> Element {
                         None => rsx! {
                             p { "Habits werden geladen..." }
                         }
-                    }   
+                    }
                 },
 
                 AppState :: Settings => rsx! {
@@ -185,4 +175,4 @@ pub fn habit_tracker() -> Element {
             }
         }
     }
-} 
+}

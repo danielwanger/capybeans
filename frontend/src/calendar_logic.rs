@@ -1,8 +1,4 @@
-use std::array;
 use chrono::{Datelike, NaiveDate};
-use ::chrono::NaiveDate;
-use dioxus::html::option;
-use sqlx::types::chrono;
 
 ///Monat prüfen und den nächsten Monat berechnen
 fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
@@ -32,17 +28,4 @@ fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
             )
         })?;
         Ok(last_day_of_current_month.day())
-    
-}
-
-
-
-
-
-    
-      
-    
-    }
-
-    
 }

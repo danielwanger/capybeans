@@ -1,7 +1,7 @@
-use sqlx::PgPool;
-use uuid::Uuid;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use sqlx::PgPool;
+use uuid::Uuid;
 
 // FromRow benötigt, um Datenbankabfrage in Struct zu mappen
 // Serialize und Deserialize benötigt, um Struct in JSON zu konvertieren und umgekehrt
@@ -24,10 +24,10 @@ pub struct CalendarEvent {
 pub async fn list_events(pool: &PgPool, user_id: Uuid) -> Result<Vec<CalendarEvent>, sqlx::Error> {
     // Abfrage, die alle Kalenderereignisse für einen Nutzer abruft und als Struct returned
     sqlx::query_as::<_, CalendarEvent>(
-       "SELECT *
+        "SELECT *
          FROM public.calendar_events
          WHERE user_id = $1
-         ORDER BY starts_at", 
+         ORDER BY starts_at",
     )
     // bind füllt die Platzhalter
     .bind(user_id)

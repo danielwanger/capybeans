@@ -1,7 +1,7 @@
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
-use chrono::{DateTime, Utc};
-use serde::{Serialize, Deserialize};
 
 // FromRow benötigt, um Datenbankabfrage in Struct zu mappen
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
@@ -12,7 +12,6 @@ pub struct Habit {
     pub name: String,
     pub description: String,
     pub created_at: DateTime<Utc>,
-    
 }
 
 // asynchrone Funktion, die einen Vektor mit allen Gewohnheiten ausspuckt pro User

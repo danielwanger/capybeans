@@ -1,8 +1,6 @@
-
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
 use uuid::Uuid;
-
 
 #[derive(Debug, Clone, Deserialize)]
 struct CalendarEvent {

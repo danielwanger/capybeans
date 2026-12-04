@@ -1,7 +1,5 @@
-mod query_handler;
-mod models;
-mod route;
 mod db;
+mod route;
 use sqlx::postgres::PgPoolOptions;
 use tower_http::cors::CorsLayer;
 

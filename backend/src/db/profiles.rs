@@ -1,7 +1,7 @@
-use sqlx::PgPool;
-use uuid::Uuid;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use sqlx::PgPool;
+use uuid::Uuid;
 
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 pub struct Profile {
@@ -14,9 +14,9 @@ pub struct Profile {
 // Option, weil es theoretisch für den User kein Profil geben kann
 pub async fn get_profile(pool: &PgPool, user_id: Uuid) -> Result<Option<Profile>, sqlx::Error> {
     sqlx::query_as::<_, Profile>(
-       "SELECT *
+        "SELECT *
          FROM public.profiles
-         WHERE id = $1", 
+         WHERE id = $1",
     )
     .bind(user_id)
     // fetch_optional returned entweder Some oder None

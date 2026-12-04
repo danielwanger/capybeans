@@ -1,20 +1,23 @@
+use chrono::{DateTime, Utc, naive};
+use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
-use chrono::{DateTime, Utc, naive};
-use serde::{Serialize, Deserialize};
 
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug)]
 pub struct HabitEntry {
-    pub id: Uuid,
+    pub id: i64,
     pub user_id: Uuid,
-    pub habit_id: Uuid,
+    pub habit_id: i64,
     pub entry_date: naive::NaiveDate,
     pub created_at: DateTime<Utc>,
     pub completed: bool,
 }
 
 // asynchrone Funktion, die einen Vektor mit allen HabitEntries ausspuckt pro User
-pub async fn list_habit_entries(pool: &PgPool, user_id: Uuid) -> Result<Vec<HabitEntry>, sqlx::Error> {
+pub async fn list_habit_entries(
+    pool: &PgPool,
+    user_id: Uuid,
+) -> Result<Vec<HabitEntry>, sqlx::Error> {
     sqlx::query_as::<_, HabitEntry>(
         "SELECT *
          FROM public.habits_entries

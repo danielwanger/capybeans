@@ -32,3 +32,11 @@ fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
     })?;
     Ok(last_day_of_current_month.day())
 }
+/// Berechnet den ersten Wochentag des Monats
+fn first_weekday(year: i32, month: u32) -> Result<u32, String> {
+    let first_day = NaiveDate::from_ymd_opt(year, month, 1)
+        .ok_or_else(|| format!("Invalid date for first day of month: {}-{}", year, month))?;
+    Ok(first_day.weekday().num_days_from_monday()) // beginnt wie array mit 0
+    
+}
+

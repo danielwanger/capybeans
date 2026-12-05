@@ -1,4 +1,3 @@
-use std::array;
 
 use chrono::{Datelike, NaiveDate};
 use dioxus::html::option;
@@ -63,3 +62,59 @@ fn generate_calendar_days(year: i32, month: u32) -> Result<Vec<Option<u32>>, Str
 }
 
 // tests
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+#[test]
+fn test_next_months() {
+    assert_eq!(next_months(2023, 1), Ok((2023, 2)));
+    assert_eq!(next_months(2023, 12), Ok((2024, 1)));
+    assert_eq!(next_months(2023, 0), Err("Expected month value between 1 and 12, got 0".into()));
+}
+    
+#[test]
+fn test_days_in_month() {
+    assert_eq!(days_in_month(2023, 1), Ok(31));
+    assert_eq!(days_in_month(2023, 2), Ok(28));
+    assert_eq!(days_in_month(2024, 2), Ok(29)); // Leap year
+    assert_eq!(days_in_month(2023, 4), Ok(30));
+    assert_eq!(days_in_month(2023, 13), Err("Expected month value between 1 and 12, got 13".into()));
+}
+
+#[test]
+fn test_first_weekday() {
+    assert_eq!(first_weekday(2023, 1), Ok(6)); // January 1, 2023 is a Sunday
+    assert_eq!(first_weekday(2023, 2), Ok(2)); // February 1, 2023 is a Wednesday
+    assert_eq!(first_weekday(2024, 2), Ok(3)); // February 1, 2024 is a Thursday (leap year)
+    assert_eq!(first_weekday(2023, 13), Err("Invalid date for first day of month: 2023-13".into()));
+}
+
+#[test]
+fn test_generate_calendar_days() {
+    let result = generate_calendar_days(2023, 1);
+    assert_eq!(result, Ok(vec![
+        None, None, None, None, None, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7),
+        Some(8), Some(9), Some(10), Some(11), Some(12), Some(13), Some(14),
+        Some(15), Some(16), Some(17), Some(18), Some(19), Some(20), Some(21),
+        Some(22), Some(23), Some(24), Some(25), Some(26), Some(27), Some(28),
+        Some(29), Some(30), Some(31),None, None, None, None, None
+    ]));
+}
+
+#[test]
+fn test_generate_calendar_days_2() {
+    let result = generate_calendar_days(2026, 12).unwrap();
+    
+    assert_eq!(result.iter().len(), 35);
+    assert_eq!(result[0], None);
+    assert_eq!(result[1], Some(1));
+    assert_eq!(result[32], None);
+    assert_eq!(result[31], Some(31));
+    assert_eq!(result[34], None);
+    assert_eq!(result[33], None);
+
+   // assert!(result.is_ok());
+}
+}

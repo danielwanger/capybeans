@@ -16,6 +16,20 @@ pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
     }
 }
 
+pub fn previous_months(year: i32, month: u32) -> Result<(i32, u32), String> {
+    if month > 1 && month <= 12 {
+        Ok((year, month - 1))
+    } else if month == 1 {
+        Ok((year - 1, 12))
+    } else {
+        Err(format!(
+            "Expected month value between 1 and 12, got {}",
+            month
+        ))
+    }
+
+    
+}
 /// Berechnet die Anzahl der Tage anhand von funtion next_months und NaiveDate
 pub fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
     // Monat prüfen

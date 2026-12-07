@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use chrono::{DateTime, NaiveDate, Utc};
+use dioxus::prelude::*;
 use serde::Deserialize;
 
 const PROFILE_URL: &str = "http://127.0.0.1:3000/api/profiles";
@@ -29,7 +29,16 @@ async fn load_profile() -> Result<ProfileData, String> {
         .json::<ProfileData>()
         .await
         .map_err(|e| format!("JSON konnte nicht gelesen werden: {e:?}"))
+}
 
+// Gibt den ersten Buchstaben des Usernamen zurück
+fn get_initial(name: &str) -> char {
+    name.chars()
+        .next()
+        .unwrap_or('?')
+        .to_uppercase()
+        .next()
+        .unwrap_or('?')
 }
 
 #[component]
@@ -46,6 +55,7 @@ pub fn Profile() -> Element {
 
     // Werte für rsx-Teil vorbereiten
     let name = p.display_name.unwrap_or_else(|| "Ohne Namen".to_string());
+    let initial = get_initial(name.as_str());
     let email = p.email.unwrap_or_else(|| "-".to_string());
     let member_since = p.created_at.format("%d.%m.%Y").to_string();
     let birthday = p
@@ -66,7 +76,7 @@ pub fn Profile() -> Element {
 
             div {
                 class: "profile-picture",
-                "👤"
+                "{initial}"
             }
 
             div {

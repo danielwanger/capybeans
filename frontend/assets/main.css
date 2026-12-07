@@ -133,6 +133,19 @@ p {
     background-color: #344e41;
 }
 
+.profile-picture {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    background-color: #DDF3E4;
+    color: #287A46;
+}
+
 /* Kleine Bildschirme */
 @media (max-width: 600px) {
     h1 {

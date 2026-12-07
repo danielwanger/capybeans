@@ -34,7 +34,7 @@ fn weekday_name(weekday: Weekday) -> String {
         Weekday::Sun => "Sun".to_string(),
     }
 }
-
+#[allow(non_snake_case)]
 #[component]
 pub fn Calendar() -> Element {
     let mut weekday = Weekday::Mon;

@@ -7,6 +7,8 @@ use dioxus::prelude::*;
 use serde::Deserialize;
 use uuid::Uuid;
 
+use crate::calendars::Calendar;
+
 // API-Konfiguration
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
 const TEST_USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
@@ -164,8 +166,7 @@ pub fn habit_tracker() -> Element {
                 },
 
                 AppState :: Kalendar => rsx! {
-                    h2 {"Kalendar"}
-                    p {"Kalendar will be shown"}
+                    Calendar {}
                 },
 
                 AppState :: ToDo => rsx! {

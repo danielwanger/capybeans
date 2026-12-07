@@ -1,11 +1,14 @@
 use std::array;
 
-use chrono::{DateTime, Utc, Weekday};
+use chrono::{DateTime, Datelike, Local, Utc, Weekday};
+use dioxus::html::g::to;
 use dioxus::{html::KeyCode::W, prelude::*};
 use serde::Deserialize;
 use uuid::Uuid;
 
 use crate::calendars;
+
+use crate::calendar_logic::{days_in_month, first_weekday, generate_calendar_days, next_months};
 
 #[derive(Debug, Clone, Deserialize)]
 struct CalendarEvent {
@@ -42,16 +45,47 @@ pub fn Calendar() -> Element {
 
         weekday = weekday.succ(); // Geht zum nächsten Wochentag über
     }
+
+    let today = Local::now().date_naive();
+
+    let calendar_days = generate_calendar_days(today.year(), today.month()).unwrap_or_else(|err| {
+        eprintln!("Error generating calendar days: {}", err);
+        Vec::new()
+    });
+
+    let month_name = today.format("%B");
+
     rsx! {
 
-        h2 { "Calendar" }
+        h2 { "{month_name} {today.year()}" }
 
        div {
+
+        style: "display: grid; grid-template-columns: repeat(7, 1fr); justify-content: space-between; align-items: center; margin-bottom: 1rem;",
+
         for name in weekday_names {
 
-
-                div { "{name}" }
+            div { "{name}" }
             }
+        }
+
+        div {
+            style: "display: grid; grid-template-columns: repeat(7, 1fr); min-height: 300px; gap: 15px;",
+
+            for day in calendar_days {
+                match day {
+                    Some(d) => rsx! {
+                        div {
+                            "{d}"
+
+                        }
+                    },
+                    None => rsx! {
+                        div { "" }
+                    },
+                }
+            }
+
         }
 
     }

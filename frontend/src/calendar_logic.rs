@@ -3,7 +3,7 @@ use dioxus::html::option;
 use sqlx::any::AnyTypeInfoKind::Null;
 
 ///Monat prüfen und den nächsten Monat berechnen
-fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
+pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
     if month >= 1 && month < 12 {
         Ok((year, month + 1))
     } else if month == 12 {
@@ -15,8 +15,9 @@ fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
         ))
     }
 }
+
 /// Berechnet die Anzahl der Tage anhand von funtion next_months und NaiveDate
-fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
+pub fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
     // Monat prüfen
     let (next_year, next_month) = next_months(year, month)?;
     // Datum für den ersten Tag des nächsten Monats erstellen
@@ -33,14 +34,14 @@ fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
     Ok(last_day_of_current_month.day())
 }
 /// Berechnet den ersten Wochentag des Monats
-fn first_weekday(year: i32, month: u32) -> Result<u32, String> {
+pub fn first_weekday(year: i32, month: u32) -> Result<u32, String> {
     let first_day = NaiveDate::from_ymd_opt(year, month, 1)
         .ok_or_else(|| format!("Invalid date for first day of month: {}-{}", year, month))?;
     Ok(first_day.weekday().num_days_from_monday()) // beginnt wie array mit 0
 }
 
 /// Generiert die Tage des Kalenders für einen bestimmten Monat und Jahr + leere Felder im Monatsanfang und -ende, um die Woche zu vervollständigen
-fn generate_calendar_days(year: i32, month: u32) -> Result<Vec<Option<u32>>, String> {
+pub fn generate_calendar_days(year: i32, month: u32) -> Result<Vec<Option<u32>>, String> {
     let days = days_in_month(year, month)?;
     let first_weekday = first_weekday(year, month)?;
     let mut calendar_days = vec![None; first_weekday as usize];

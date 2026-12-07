@@ -1,5 +1,5 @@
 use chrono::{DateTime, Datelike, Local, Utc, Weekday};
-use dioxus::html::g::to;
+use dioxus::html::g::{length_adjust, to};
 use dioxus::html::script::text;
 use dioxus::{html::KeyCode::W, prelude::*};
 use serde::Deserialize;
@@ -39,7 +39,7 @@ fn weekday_name(weekday: Weekday) -> String {
 pub fn Calendar() -> Element {
     let mut weekday = Weekday::Mon;
     let mut weekday_names = Vec::new(); // leerer Vektor für die Wochentagsnamen
-
+    // Füllt den Vektor mit den Namen der Wochentage
     for _ in 0..7 {
         let name = weekday_name(weekday);
         weekday_names.push(name);
@@ -56,6 +56,9 @@ pub fn Calendar() -> Element {
             Vec::new()
         });
 
+    let today = Local::now().date_naive();
+
+
     rsx! {
 
      div {
@@ -65,7 +68,7 @@ pub fn Calendar() -> Element {
         gap: "1rem",
 
        cursor: "pointer",
-
+//vergangene Monate
         button {
             onclick: move |_| {
                 let (year, month) = previous_months(current_date().year(), current_date().month()).unwrap_or_else(|err| {
@@ -81,7 +84,7 @@ pub fn Calendar() -> Element {
       }
 
       h2 { "{month_name}" }
-
+//zukünftige Monate
        button {
             onclick: move |_| {
                 let (year, month) = next_months(current_date().year(), current_date().month()).unwrap_or_else(|err| {
@@ -97,7 +100,7 @@ pub fn Calendar() -> Element {
         }
     }
 
-
+// Wochentage horizontal anzeigen
        div {
 
         style: "display: grid; grid-template-columns: repeat(7, 1fr); justify-content: space-between; align-items: center; margin-bottom: 1rem;",
@@ -107,17 +110,26 @@ pub fn Calendar() -> Element {
             div { "{name}" }
             }
         }
-
+// Tage des Monats anzeigen mit passendem Abstand zu den Wochentagen
         div {
             style: "display: grid; grid-template-columns: repeat(7, 1fr); min-height: 300px; gap: 15px;",
 
             for day in calendar_days {
                 match day {
                     Some(d) => rsx! {
+                        // Überprüft, ob der aktuelle Tag dem heutigen Datum entspricht und gibt ihn nur im aktuellen Monat aus
+                        if  current_date().year() == today.year() && current_date().month() == today.month() && d == today.day() {
                         div {
+                            style: "background-color: transparent; color: black;border: 1px solid black; border-radius: 8px; display: flex; align-items: center; justify-content: center;",
                             "{d}"
-
                         }
+                    } else {
+                        div {
+                            style: "width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;",
+                            "{d}"
+                        }
+                    }
+
                     },
                     None => rsx! {
                         div { "" }

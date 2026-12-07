@@ -1,6 +1,7 @@
 //  Autor: Luise
 mod habit_tracker;
 mod profile;
+mod rewards;
 
 use chrono::{DateTime, Utc};
 use dioxus::prelude::*;

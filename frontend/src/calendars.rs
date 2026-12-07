@@ -58,86 +58,85 @@ pub fn Calendar() -> Element {
 
     let today = Local::now().date_naive();
 
-
     rsx! {
 
-     div {
-        display: "flex",
-        justify_content: "center",
-        align_items: "center",
-        gap: "1rem",
+         div {
+            display: "flex",
+            justify_content: "center",
+            align_items: "center",
+            gap: "1rem",
 
-       cursor: "pointer",
-//vergangene Monate
-        button {
-            onclick: move |_| {
-                let (year, month) = previous_months(current_date().year(), current_date().month()).unwrap_or_else(|err| {
-                    eprintln!("Error calculating previous month: {}", err);
-                    (current_date().year(), current_date().month())
-                });
-                *current_date.write() = chrono::NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_else(|| {
-                    eprintln!("Error creating date for previous month: {}-{}", year, month);
-                    current_date()
-                });
-            },
-            "<"
-      }
+           cursor: "pointer",
+    //vergangene Monate
+            button {
+                onclick: move |_| {
+                    let (year, month) = previous_months(current_date().year(), current_date().month()).unwrap_or_else(|err| {
+                        eprintln!("Error calculating previous month: {}", err);
+                        (current_date().year(), current_date().month())
+                    });
+                    *current_date.write() = chrono::NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_else(|| {
+                        eprintln!("Error creating date for previous month: {}-{}", year, month);
+                        current_date()
+                    });
+                },
+                "❮"
+          }
 
-      h2 { "{month_name}" }
-//zukünftige Monate
-       button {
-            onclick: move |_| {
-                let (year, month) = next_months(current_date().year(), current_date().month()).unwrap_or_else(|err| {
-                    eprintln!("Error calculating next month: {}", err);
-                    (current_date().year(), current_date().month())
-                });
-                *current_date.write() = chrono::NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_else(|| {
-                    eprintln!("Error creating date for next month: {}-{}", year, month);
-                    current_date()
-                });
-            },
-            ">"
-        }
-    }
-
-// Wochentage horizontal anzeigen
-       div {
-
-        style: "display: grid; grid-template-columns: repeat(7, 1fr); justify-content: space-between; align-items: center; margin-bottom: 1rem;",
-
-        for name in weekday_names {
-
-            div { "{name}" }
+          h2 { "{month_name}" }
+    //zukünftige Monate
+           button {
+                onclick: move |_| {
+                    let (year, month) = next_months(current_date().year(), current_date().month()).unwrap_or_else(|err| {
+                        eprintln!("Error calculating next month: {}", err);
+                        (current_date().year(), current_date().month())
+                    });
+                    *current_date.write() = chrono::NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_else(|| {
+                        eprintln!("Error creating date for next month: {}-{}", year, month);
+                        current_date()
+                    });
+                },
+                "❯"
             }
         }
-// Tage des Monats anzeigen mit passendem Abstand zu den Wochentagen
-        div {
-            style: "display: grid; grid-template-columns: repeat(7, 1fr); min-height: 300px; gap: 15px;",
 
-            for day in calendar_days {
-                match day {
-                    Some(d) => rsx! {
-                        // Überprüft, ob der aktuelle Tag dem heutigen Datum entspricht und gibt ihn nur im aktuellen Monat aus
-                        if  current_date().year() == today.year() && current_date().month() == today.month() && d == today.day() {
-                        div {
-                            style: "background-color: transparent; color: black;border: 1px solid black; border-radius: 8px; display: flex; align-items: center; justify-content: center;",
-                            "{d}"
-                        }
-                    } else {
-                        div {
-                            style: "width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;",
-                            "{d}"
-                        }
-                    }
+    // Wochentage horizontal anzeigen
+           div {
 
-                    },
-                    None => rsx! {
-                        div { "" }
-                    },
+            style: "display: grid; grid-template-columns: repeat(7, 1fr); justify-content: space-between; align-items: center; margin-bottom: 1rem;",
+
+            for name in weekday_names {
+
+                div { "{name}" }
                 }
             }
+    // Tage des Monats anzeigen mit passendem Abstand zu den Wochentagen
+            div {
+                style: "display: grid; grid-template-columns: repeat(7, 1fr); min-height: 300px; gap: 15px;",
+
+                for day in calendar_days {
+                    match day {
+                        Some(d) => rsx! {
+                            // Überprüft, ob der aktuelle Tag dem heutigen Datum entspricht und gibt ihn nur im aktuellen Monat aus
+                            if  current_date().year() == today.year() && current_date().month() == today.month() && d == today.day() {
+                            div {
+                                style: "background-color: transparent; color: black;border: 1px solid black; border-radius: 8px; display: flex; align-items: center; justify-content: center;",
+                                "{d}"
+                            }
+                        } else {
+                            div {
+                                style: "width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;",
+                                "{d}"
+                            }
+                        }
+
+                        },
+                        None => rsx! {
+                            div { "" }
+                        },
+                    }
+                }
+
+            }
 
         }
-
-    }
 }

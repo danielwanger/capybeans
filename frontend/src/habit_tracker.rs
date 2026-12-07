@@ -1,6 +1,6 @@
+use chrono::{DateTime, Utc};
 use dioxus::prelude::*;
 use serde::Deserialize;
-use chrono::{DateTime, Utc};
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 struct Habit {
@@ -13,7 +13,6 @@ struct Habit {
 
 #[component]
 pub fn HabitTracker() -> Element {
-    
     // Autor: Luise
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
     let habits = use_resource(move || async move {
@@ -38,12 +37,12 @@ pub fn HabitTracker() -> Element {
         Ok::<Vec<Habit>, String>(habits)
     });
 
-        // Erstellt Kopie (wegen Ownership)
-        let habits_data = habits.read().clone();
+    // Erstellt Kopie (wegen Ownership)
+    let habits_data = habits.read().clone();
 
     rsx! {
         h2 {"Add a Habit"}
-        
+
         match habits_data {
             Some(Ok(habits)) => rsx! {
                 //Gibt die Habits aus

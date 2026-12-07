@@ -27,8 +27,6 @@ pub fn previous_months(year: i32, month: u32) -> Result<(i32, u32), String> {
             month
         ))
     }
-
-    
 }
 /// Berechnet die Anzahl der Tage anhand von funtion next_months und NaiveDate
 pub fn days_in_month(year: i32, month: u32) -> Result<u32, String> {

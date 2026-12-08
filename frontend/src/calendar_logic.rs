@@ -13,7 +13,7 @@ pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
         ))
     }
 }
-
+///Monat prüfen und vorherigen monat berechnen 
 pub fn previous_months(year: i32, month: u32) -> Result<(i32, u32), String> {
     if month > 1 && month <= 12 {
         Ok((year, month - 1))
@@ -46,7 +46,7 @@ pub fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
 pub fn first_weekday(year: i32, month: u32) -> Result<u32, String> {
     let first_day = NaiveDate::from_ymd_opt(year, month, 1)
         .ok_or_else(|| format!("Invalid date for first day of month: {}-{}", year, month))?;
-    Ok(first_day.weekday().num_days_from_monday()) // beginnt wie array mit 0 (Montag = 0, Dienstag = 1, ...)
+    Ok(first_day.weekday().num_days_from_monday()) // Methode. (von chrono) beginnt wie array mit 0 (Montag = 0, Dienstag = 1, ...)
 }
 
 /// Generiert die Tage des Kalenders für einen bestimmten Monat und Jahr + leere Felder im Monatsanfang und -ende, um die Woche zu vervollständigen

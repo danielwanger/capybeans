@@ -1,15 +1,9 @@
 use chrono::{DateTime, Datelike, Local, Utc, Weekday};
-use dioxus::html::g::{length_adjust, to};
-use dioxus::html::script::text;
-use dioxus::{html::KeyCode::W, prelude::*};
+use dioxus::{prelude::*};
 use serde::Deserialize;
 use uuid::Uuid;
 
-use crate::calendars;
-
-use crate::calendar_logic::{
-    days_in_month, first_weekday, generate_calendar_days, next_months, previous_months,
-};
+use crate::calendar_logic::{generate_calendar_days, next_months, previous_months};
 
 #[derive(Debug, Clone, Deserialize)]
 struct CalendarEvent {

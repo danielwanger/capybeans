@@ -1,6 +1,4 @@
 use chrono::{Datelike, NaiveDate};
-use dioxus::html::option;
-use sqlx::any::AnyTypeInfoKind::Null;
 
 ///Monat prüfen und den nächsten Monat berechnen
 pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {

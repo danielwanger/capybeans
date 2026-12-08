@@ -4,7 +4,7 @@ use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 struct Habit {
-    id: String,
+    id: i64,
     user_id: String,
     name: String,
     description: Option<String>,

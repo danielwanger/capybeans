@@ -1,5 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use dioxus::prelude::*;
+use chrono::{DateTime, NaiveDate, Local, Utc};
 use serde::Deserialize;
 
 const PROFILE_URL: &str = "http://127.0.0.1:3000/api/profiles";
@@ -64,7 +64,7 @@ pub fn Profile() -> Element {
         .unwrap_or_else(|| "-".to_string());
     let age = p
         .birth_date
-        .and_then(|d| Utc::now().date_naive().years_since(d));
+        .and_then(|d| Local::now().date_naive().years_since(d));
 
     rsx! {
         h2 {

@@ -17,10 +17,9 @@ CREATE TABLE public.habits_entries (
 
 );
 
--- Zugriff auf die Tabelle nur für authentifizierte Benutzer 
-ALTER TABLE public.habits_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.habits_entries ENABLE ROW LEVEL SECURITY; /* Zugriff auf die Tabelle nur für authentifizierte Benutzer */
 
--- jeder Benutzer kann nur seine eigenen Einträge verwalten 
+/* jeder Benutzer kann nur seine eigenen Einträge verwalten */
 CREATE POLICY "Users manage own entries"
 ON public.habits_entries
 FOR ALL 

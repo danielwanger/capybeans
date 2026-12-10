@@ -1,4 +1,4 @@
-use chrono::{DateTime,Utc, naive};
+use chrono::{DateTime, Utc, naive};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -28,7 +28,7 @@ pub async fn list_habit_entries(
     .fetch_all(pool)
     .await
 }
-//Speichern sowie Aktualisierung eines bestehendes EIntrags
+// Speichern sowie Aktualisierung eines bestehendes EIntrags
 pub async fn save_habit_entry(
     pool: &PgPool,
     user_id: Uuid,
@@ -53,4 +53,3 @@ pub async fn save_habit_entry(
     .fetch_one(pool)
     .await
 }
-

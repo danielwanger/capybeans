@@ -1,5 +1,5 @@
+use chrono::{DateTime, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
-use chrono::{DateTime, NaiveDate, Local, Utc};
 use serde::Deserialize;
 
 const PROFILE_URL: &str = "http://127.0.0.1:3000/api/profiles";

@@ -3,7 +3,6 @@ mod calendars;
 mod habit_tracker;
 mod profile;
 
-//  Autor: Luise
 use crate::calendars::Calendar;
 use chrono::{DateTime, Utc};
 use dioxus::prelude::*;
@@ -16,7 +15,6 @@ use uuid::Uuid;
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
 const TEST_USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 
-// Autor: Divjot
 #[derive(Clone, PartialEq)]
 enum AppState {
     Dashboard,
@@ -27,7 +25,6 @@ enum AppState {
     ToDo,
 }
 
-// Autor: Luise
 // Startet Dioxus-Anwendung
 fn main() {
     dioxus::launch(App);
@@ -51,7 +48,6 @@ pub fn App() -> Element {
             "CapyBeans"
         }
 
-        // Autor: Divjot
         // Navigation
         nav {
             button {
@@ -97,7 +93,6 @@ pub fn App() -> Element {
             }
         }
 
-        // Autor: Luise
         div {
             class: "content",
 
@@ -109,7 +104,6 @@ pub fn App() -> Element {
                     p {"Complete view of HabitTracker"}
                 },
 
-                // Autor: Luise
                 AppState :: HabitTracker => rsx! {
                     HabitTracker {}
                 },

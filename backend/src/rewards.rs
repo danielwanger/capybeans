@@ -2,7 +2,7 @@ const BASE_BEANS: i32 = 100;
 const BEANS_INCREMENT_PER_LEVEL: i32 = 50;
 
 fn total_beans_required_for_level(level: i32) -> i32 {
-    let mut total_beans += BASE_BEANS
+    let mut total_beans = 0;
 
     for current_level in 1..level {
         total_beans += BASE_BEANS
@@ -18,7 +18,7 @@ fn calculate_level(beans: i32) -> i32 {
 
     while beans >= next_level_beans {
         level += 1;
-        next_level_beans = beans_required_for_level(level + 1);
+        next_level_beans = total_beans_required_for_level(level + 1);
     }
     level
 }
@@ -38,11 +38,11 @@ mod tests {
 
     #[test]
     fn test_beans_required_for_level() {
-        assert_eq!(beans_required_for_level(2), 100);
-        assert_eq!(beans_required_for_level(3), 250);
-        assert_eq!(beans_required_for_level(4), 450);
-        assert_eq!(beans_required_for_level(5), 700);
-        assert_eq!(beans_required_for_level(6), 1000);
+        assert_eq!(total_beans_required_for_level(2), 100);
+        assert_eq!(total_beans_required_for_level(3), 250);
+        assert_eq!(total_beans_required_for_level(4), 450);
+        assert_eq!(total_beans_required_for_level(5), 700);
+        assert_eq!(total_beans_required_for_level(6), 1000);
     }
 
     #[test]

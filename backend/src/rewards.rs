@@ -1,4 +1,4 @@
-fn beans_required_for_level(level: i32) -> i32 {
+fn total_beans_required_for_level(level: i32) -> i32 {
     let mut total_beans = 0;
 
     for current_level in 1..level {

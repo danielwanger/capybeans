@@ -2,6 +2,7 @@ mod calendar_logic;
 mod calendars;
 mod habit_tracker;
 mod profile;
+mod rewards;
 
 //  Autor: Luise
 use crate::calendars::Calendar;

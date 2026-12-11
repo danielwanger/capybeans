@@ -1,0 +1,72 @@
+const BASE_BEANS: i32 = 100;
+const BEANS_INCREMENT_PER_LEVEL: i32 = 50;
+
+fn total_beans_required_for_level(level: i32) -> i32 {
+    let mut total_beans = 0;
+
+    for current_level in 1..level {
+        total_beans += BASE_BEANS
+            + (current_level - 1) * BEANS_INCREMENT_PER_LEVEL;
+    }
+    total_beans
+}
+
+fn calculate_level(beans: i32) -> i32 {
+    let beans = beans.max(0);
+    let mut level = 1;
+    let mut next_level_beans = BASE_BEANS;
+
+    while beans >= next_level_beans {
+        level += 1;
+        next_level_beans = total_beans_required_for_level(level + 1);
+    }
+    level
+}
+
+fn beans_for_completed_habit() -> i32 {
+    3
+}
+
+fn add_beans(current_beans: i32, earned_beans: i32) -> i32 {
+    current_beans.max(0) + earned_beans.max(0)
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_beans_required_for_level() {
+        assert_eq!(total_beans_required_for_level(2), 100);
+        assert_eq!(total_beans_required_for_level(3), 250);
+        assert_eq!(total_beans_required_for_level(4), 450);
+        assert_eq!(total_beans_required_for_level(5), 700);
+        assert_eq!(total_beans_required_for_level(6), 1000);
+    }
+
+    #[test]
+    fn test_calculate_level() {
+        assert_eq!(calculate_level(99), 1);
+        assert_eq!(calculate_level(100), 2);
+        assert_eq!(calculate_level(249), 2);
+        assert_eq!(calculate_level(250), 3);
+        assert_eq!(calculate_level(450), 4);
+        assert_eq!(calculate_level(700), 5);
+    }
+
+    #[test]
+    fn test_beans_for_completed_habit() {
+        assert_eq!(beans_for_completed_habit(), 3);
+    }
+
+    #[test]
+    fn test_add_beans() {
+        assert_eq!(add_beans(67, 3), 70);
+        assert_eq!(add_beans(247, 3), 250);
+        assert_eq!(add_beans(0, 3), 3);
+        assert_eq!(add_beans(100, -3), 100);
+        assert_eq!(add_beans(100, 0), 100);
+        assert_eq!(add_beans(-10, 3), 3);
+    }
+}

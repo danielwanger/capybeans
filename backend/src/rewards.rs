@@ -1,8 +1,12 @@
+const BASE_BEANS: i32 = 100;
+const BEANS_INCREMENT_PER_LEVEL: i32 = 50;
+
 fn total_beans_required_for_level(level: i32) -> i32 {
-    let mut total_beans = 0;
+    let mut total_beans += BASE_BEANS
 
     for current_level in 1..level {
-        total_beans += 100 + (current_level - 1) * 50;
+        total_beans += BASE_BEANS
+            + (current_level - 1) * BEANS_INCREMENT_PER_LEVEL;
     }
     total_beans
 }
@@ -10,7 +14,7 @@ fn total_beans_required_for_level(level: i32) -> i32 {
 fn calculate_level(beans: i32) -> i32 {
     let beans = beans.max(0);
     let mut level = 1;
-    let mut next_level_beans = 100;
+    let mut next_level_beans = BASE_BEANS;
 
     while beans >= next_level_beans {
         level += 1;

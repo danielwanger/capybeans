@@ -5,10 +5,10 @@ use axum::{
     http::StatusCode,
     routing::get,
 };
+use chrono::naive;
 use serde::Deserialize;
 use sqlx::PgPool;
 use uuid::Uuid;
-use chrono:: naive;
 
 #[derive(Deserialize)]
 struct UserQuery {
@@ -20,7 +20,7 @@ struct UserQuery {
 struct RequestHabitEntry {
     user_id: Uuid,
     habit_id: i64,
-    entry_date: naive:: NaiveDate,
+    entry_date: naive::NaiveDate,
     completed: bool,
 }
 
@@ -29,7 +29,10 @@ pub fn create_routes(pool: PgPool) -> Router {
         .route("/api/habits", get(get_habits))
         .route("/api/events", get(get_events))
         //.route("/api/habits_entries", get(get_habits_entries))
-        .route("/api/habits_entries", get(get_habits_entries).post(new_habit_entry),)
+        .route(
+            "/api/habits_entries",
+            get(get_habits_entries).post(new_habit_entry),
+        )
         .route("/api/profiles", get(get_profiles))
         .with_state(pool)
 }
@@ -75,14 +78,14 @@ async fn get_habits_entries(
 
 async fn new_habit_entry(
     State(pool): State<PgPool>,
-    Json (data): Json <RequestHabitEntry>,
-) -> Result<Json<habits_entries::HabitEntry>, StatusCode>{
-    habits_entries:: save_habit_entry(
+    Json(data): Json<RequestHabitEntry>,
+) -> Result<Json<habits_entries::HabitEntry>, StatusCode> {
+    habits_entries::save_habit_entry(
         &pool,
         data.user_id,
         data.habit_id,
         data.entry_date,
-        data.completed
+        data.completed,
     )
     .await
     .map(Json)

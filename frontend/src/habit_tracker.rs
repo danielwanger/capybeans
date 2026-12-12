@@ -22,7 +22,7 @@ struct CreateHabitRequest {
 }
 
 // Create one habit for the configured user.
- async fn create_habit(name: String, description: Option<String>) -> Result<Habit, String> {
+async fn create_habit(name: String, description: Option<String>) -> Result<Habit, String> {
     let payload = CreateHabitRequest {
         user_id: USER_ID.to_string(),
         name,
@@ -56,11 +56,9 @@ pub fn HabitTracker() -> Element {
     // Autor: Luise
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
     let habits = use_resource(move || async move {
-        let response = reqwest::get(
-           format!("{API_URL}?user_id={USER_ID}")
-        )
-        .await
-        .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
+        let response = reqwest::get(format!("{API_URL}?user_id={USER_ID}"))
+            .await
+            .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
 
         // Überprüft, ob der Server geantwortet hat
         let response = response
@@ -89,31 +87,30 @@ pub fn HabitTracker() -> Element {
                 p { "Select \"+ Add a Habit\" to create your first habit." }
             }
         },
-            Some(Ok(habits)) => rsx! {
-                //Gibt die Habits aus
-                div {
-                    class: "habit-list",
-                    for habit in habits {
-                        article {
-                            class: "habit-card",
-                            h3 { "{habit.name}" }
-                            p {
-                                "{habit.description.as_deref().unwrap_or(\"Keine Beschreibung\")}"
-                            }
+        Some(Ok(habits)) => rsx! {
+            //Gibt die Habits aus
+            div {
+                class: "habit-list",
+                for habit in habits {
+                    article {
+                        class: "habit-card",
+                        h3 { "{habit.name}" }
+                        p {
+                            "{habit.description.as_deref().unwrap_or(\"Keine Beschreibung\")}"
                         }
                     }
                 }
-            },
+            }
+        },
 
-            Some(Err(error)) => rsx! {
-                p { "Fehler beim Laden: {error}" }
-            },
+        Some(Err(error)) => rsx! {
+            p { "Fehler beim Laden: {error}" }
+        },
 
-            None => rsx! {
+        None => rsx! {
                 p { "Habits werden geladen..." }
         },
     };
-
 
     rsx! {
         section {

@@ -1,17 +1,16 @@
 const BASE_BEANS: i32 = 100;
 const BEANS_INCREMENT_PER_LEVEL: i32 = 50;
 
-fn total_beans_required_for_level(level: i32) -> i32 {
+pub fn total_beans_required_for_level(level: i32) -> i32 {
     let mut total_beans = 0;
 
     for current_level in 1..level {
-        total_beans += BASE_BEANS
-            + (current_level - 1) * BEANS_INCREMENT_PER_LEVEL;
+        total_beans += BASE_BEANS + (current_level - 1) * BEANS_INCREMENT_PER_LEVEL;
     }
     total_beans
 }
 
-fn calculate_level(beans: i32) -> i32 {
+pub fn calculate_level(beans: i32) -> i32 {
     let beans = beans.max(0);
     let mut level = 1;
     let mut next_level_beans = BASE_BEANS;
@@ -23,14 +22,13 @@ fn calculate_level(beans: i32) -> i32 {
     level
 }
 
-fn beans_for_completed_habit() -> i32 {
+pub fn beans_for_completed_habit() -> i32 {
     3
 }
 
-fn add_beans(current_beans: i32, earned_beans: i32) -> i32 {
+pub fn add_beans(current_beans: i32, earned_beans: i32) -> i32 {
     current_beans.max(0) + earned_beans.max(0)
 }
-
 
 #[cfg(test)]
 mod tests {

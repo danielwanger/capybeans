@@ -2,7 +2,7 @@ use chrono::{Datelike, NaiveDate};
 
 ///Monat prüfen und den nächsten Monat berechnen
 pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
-    if month >= 1 && month < 12 {
+    if (1..12).contains(&month) {
         Ok((year, month + 1))
     } else if month == 12 {
         Ok((year + 1, 1))
@@ -13,9 +13,9 @@ pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
         ))
     }
 }
-///Monat prüfen und vorherigen monat berechnen 
+///Monat prüfen und vorherigen monat berechnen
 pub fn previous_months(year: i32, month: u32) -> Result<(i32, u32), String> {
-    if month > 1 && month <= 12 {
+    if (1..12).contains(&month) {
         Ok((year, month - 1))
     } else if month == 1 {
         Ok((year - 1, 12))
@@ -70,5 +70,3 @@ pub fn generate_calendar_days(year: i32, month: u32) -> Result<Vec<Option<u32>>,
 
     Ok(calendar_days)
 }
-
-

@@ -41,6 +41,7 @@ mod tests {
         assert_eq!(total_beans_required_for_level(4), 450);
         assert_eq!(total_beans_required_for_level(5), 700);
         assert_eq!(total_beans_required_for_level(6), 1000);
+        assert_eq!(total_beans_required_for_level(1), 0);
     }
 
     #[test]
@@ -51,6 +52,9 @@ mod tests {
         assert_eq!(calculate_level(250), 3);
         assert_eq!(calculate_level(450), 4);
         assert_eq!(calculate_level(700), 5);
+        assert_eq!(calculate_level(699), 4);
+        assert_eq!(calculate_level(-10), 1);
+        assert_eq!(calculate_level(0), 1);
     }
 
     #[test]
@@ -66,5 +70,6 @@ mod tests {
         assert_eq!(add_beans(100, -3), 100);
         assert_eq!(add_beans(100, 0), 100);
         assert_eq!(add_beans(-10, 3), 3);
+        assert_eq!(add_beans(-10, -3), 0);
     }
 }

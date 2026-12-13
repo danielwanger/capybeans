@@ -30,6 +30,7 @@ pub async fn get_profile(pool: &PgPool, user_id: Uuid) -> Result<Option<Profile>
     .await
 }
 
+// Bohnen Abfrage vom Profil
 async fn get_profile_beans(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     user_id: Uuid,
@@ -47,6 +48,7 @@ async fn get_profile_beans(
     Ok(current_beans)
 }
 
+// fügt erworbene Bohnen zu Profildaten hinzu
 pub async fn add_beans_to_profile(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     user_id: Uuid,

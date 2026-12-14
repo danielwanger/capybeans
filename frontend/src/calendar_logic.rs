@@ -15,7 +15,7 @@ pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
 }
 ///Monat prüfen und vorherigen monat berechnen
 pub fn previous_months(year: i32, month: u32) -> Result<(i32, u32), String> {
-    if (1..12).contains(&month) {
+    if month > 1 && month <= 12 {
         Ok((year, month - 1))
     } else if month == 1 {
         Ok((year - 1, 12))

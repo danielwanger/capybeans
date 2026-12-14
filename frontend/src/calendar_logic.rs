@@ -1,31 +1,28 @@
-use chrono::{Datelike, NaiveDate};
+use chrono::{Datelike, Months, NaiveDate};
+
+
+
+/// Prüft Monat und gitbt den 1. Tag diesen Monats aus
+fn first_of_month(year: i32, month: u32) -> Result<NaiveDate, String> {
+    NaiveDate::from_ymd_opt(year, month, 1)
+        .ok_or_else(|| format!("Expected month value between 1 and 12, got {month}"))
+}
 
 ///Monat prüfen und den nächsten Monat berechnen
 pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
-    if month >= 1 && month < 12 {
-        Ok((year, month + 1))
-    } else if month == 12 {
-        Ok((year + 1, 1))
-    } else {
-        Err(format!(
-            "Expected month value between 1 and 12, got {}",
-            month
-        ))
-    }
+   let next = first_of_month(year, month)?
+        .checked_add_months(Months::new(1))
+        .ok_or("Date out of range")?;
+    Ok((next.year(), next.month()))
 }
 ///Monat prüfen und vorherigen monat berechnen 
 pub fn previous_months(year: i32, month: u32) -> Result<(i32, u32), String> {
-    if month > 1 && month <= 12 {
-        Ok((year, month - 1))
-    } else if month == 1 {
-        Ok((year - 1, 12))
-    } else {
-        Err(format!(
-            "Expected month value between 1 and 12, got {}",
-            month
-        ))
-    }
+    let prev = first_of_month(year, month)?
+        .checked_sub_months(Months::new(1))
+        .ok_or("Date out of range")?;
+    Ok((prev.year(), prev.month()))
 }
+
 /// Berechnet die Anzahl der Tage anhand von funtion next_months und NaiveDate
 pub fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
     // Monat prüfen

@@ -1,9 +1,11 @@
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
 use dioxus::{html::div, logger::tracing, prelude::*};
 use serde::Deserialize;
+use sqlx::encode::IsNull::No;
 use uuid::Uuid;
 
 use crate::calendar_logic::{generate_calendar_days, next_months, previous_months};
+use crate::pop_up_module::Popup;
 
 #[allow(dead_code)]
 #[derive(Debug, Clone, Deserialize)]
@@ -18,6 +20,35 @@ struct CalendarEvent {
     created_at: DateTime<Utc>,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub enum NoteKind {
+    Note,
+    Birthday,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CalendarNote {
+    pub date: NaiveDate,
+    pub title: String,
+    pub description: Option<String>,
+    pub kind: NoteKind,
+}
+
+impl CalendarNote {
+    /// Notizen die nur an dem Tag aktiv sind (Geburtstage) jedes Jahr
+    pub fn occurs_on(&self, day: NaiveDate) -> bool {
+        match self.kind {
+            NoteKind::Note => self.date == day,
+            NoteKind::Birthday => match self.date.with_year(day.year()) {
+                Some(this_year) => this_year == day,
+                None => day.month() == 2 && day.day() == 28 // 29.02 nicht im Schaltjahr
+                
+            }
+            
+        }
+        
+    }
+}
 
 #[allow(non_snake_case)]
 #[component]

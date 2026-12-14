@@ -2,7 +2,7 @@
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
 const API_URL_ENTRY: &str = "http://127.0.0.1:3000/api/habits_entries";
@@ -100,6 +100,8 @@ pub fn HabitTracker() -> Element {
     let mut week_offset = use_signal(|| 0i64);
     // lokale Map mit Schlüssel (habit_id, date) und Wert true/false
     let mut overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);  
+    // Zellen (habit_id, date), die gerade gespeichert werden und gesperrt sind (Schlüssel wie bei overrides)
+    let mut saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
     let mut error = use_signal(|| None::<String>);
 
     // Montag, Sonntag
@@ -225,12 +227,18 @@ pub fn HabitTracker() -> Element {
                                         let date = *d;
                                         let on = is_done(id, date);
                                         let new_val = !on;
+                                        let busy = saving.read().contains(&(id, date)); // true, wenn Zeile gerade speichert
                                         rsx! {
                                             td { key: "{date}",
                                                 button {
                                                     class: if on { "cell on" } else { "cell" },
+                                                    disabled: busy,
                                                     onclick: move |_| {
+                                                        if saving.read().contains(&(id, date)) { // nochmaliges Prüfen
+                                                            return;
+                                                        }
                                                         error.set(None);
+                                                        saving.write().insert((id, date)); // Button wird gesperrt
                                                         let prev_val = overrides.write().insert((id, date), new_val);
                                                         spawn(async move { // Aufgabe im Hintergrund
                                                             if let Err(e) = save_entry(id, date, new_val).await {
@@ -244,6 +252,7 @@ pub fn HabitTracker() -> Element {
                                                                 }
                                                                 error.set(Some(e));
                                                             }
+                                                            saving.write().remove(&(id, date)); // Button wird entsperrt
                                                         });
                                                     },
                                                     if on { "✓" }

@@ -157,8 +157,12 @@ pub fn HabitTracker() -> Element {
             .iter()
             .map(|e| ((e.habit_id, e.entry_date), e.completed)) // in die Map kopiert
             .collect(),
-        _ => HashMap::new(), // Auffangfall des match, leere Map
+        None => HashMap::new(), // lädt noch
+        Some(Err(_)) => HashMap::new(), // bei Fehler kommt Meldung (siehe unten)
     }; // Guard fällt, Ausleihe beendet
+
+    // true, wenn Einträge erfolgreich geladen wurden
+    let entries_ready = matches!(&*entries.read(), Some(Ok(_)));
 
     // Funktion, um zu überprüfen, ob ein Habit für ein bestimmtes Datum erledigt ist
     let is_done = |id: i64, d: NaiveDate| -> bool { // id und d werden kopiert
@@ -227,12 +231,12 @@ pub fn HabitTracker() -> Element {
                                         let date = *d;
                                         let on = is_done(id, date);
                                         let new_val = !on;
-                                        let busy = saving.read().contains(&(id, date)); // true, wenn Zeile gerade speichert
+                                        let busy = saving.read().contains(&(id, date)); // true, wenn Zelle gerade speichert
                                         rsx! {
                                             td { key: "{date}",
                                                 button {
                                                     class: if on { "cell on" } else { "cell" },
-                                                    disabled: busy,
+                                                    disabled: busy || !entries_ready,
                                                     onclick: move |_| {
                                                         if saving.read().contains(&(id, date)) { // nochmaliges Prüfen
                                                             return;
@@ -318,6 +322,10 @@ pub fn HabitTracker() -> Element {
 
             if let Some(e) = error() {
                 p { class: "err", "{e}"}
+            }
+
+            if let Some(Err(e)) = &*entries.read() {
+                p { class: "err", "Einträge konnten nicht geladen werden: {e}" }
             }
 
             {habit_list}

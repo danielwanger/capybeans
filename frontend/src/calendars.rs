@@ -1,4 +1,6 @@
-use chrono::{DateTime, Datelike, Local, Utc, Weekday};
+use std::iter::successors;
+
+use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday, format::Numeric::Year};
 use dioxus::{prelude::*};
 use serde::Deserialize;
 use uuid::Uuid;
@@ -17,42 +19,32 @@ struct CalendarEvent {
     created_at: DateTime<Utc>,
 }
 
-fn weekday_name(weekday: Weekday) -> String {
-    match weekday {
-        Weekday::Mon => "Mon".to_string(),
-        Weekday::Tue => "Tue".to_string(),
-        Weekday::Wed => "Wed".to_string(),
-        Weekday::Thu => "Thu".to_string(),
-        Weekday::Fri => "Fri".to_string(),
-        Weekday::Sat => "Sat".to_string(),
-        Weekday::Sun => "Sun".to_string(),
-    }
-}
+
 #[allow(non_snake_case)]
 #[component]
 pub fn Calendar() -> Element {
-    let mut weekday = Weekday::Mon;
-    let mut weekday_names = Vec::new(); // leerer Vektor für die Wochentagsnamen
-    // Füllt den Vektor mit den Namen der Wochentage
-    for _ in 0..7 {
-        let name = weekday_name(weekday);
-        weekday_names.push(name);
+    let today = Local::now().date_naive();
+    
+     // use_signal dient zum Monatswechsel für die aktuelle ansicht
+    let mut shown = use_signal(|| (today.year(), today.month()));
 
-        weekday = weekday.succ(); // Geht zum nächsten Wochentag über (Mon.succ = Dienstag)
-    }
+    let (year, month) = shown;
+    let current_month = year == today.year() && month == today.month();
 
-    // use_signal dient zum Monatswechsel für die aktuelle ansicht
-    let mut current_date = use_signal(|| Local::now().date_naive());
+
+
     // Monatsname + Jahr (Dezember 2026)
-    let month_name = current_date().format("%B %Y").to_string(); 
+    let month_name = NaiveDate::from_ymd_opt(year, month, 1)
+        .map(|d| d.format("%B %Y").to_string())
+        .unwrap_or_default(); 
 
-    let calendar_days = generate_calendar_days(current_date().year(), current_date().month())
-        .unwrap_or_else(|err| {
-            eprintln!("Error generating calendar days: {}", err);
+    let calendar_days = generate_calendar_days(year(), month()).unwrap_or_else(|err| {
+            eprintln!("Error generating calendar days: {err}");
             Vec::new()
         });
 
-    let today = Local::now().date_naive();
+    // chrono kann Wochentage selbst als Text ausgeben (Mo-So)
+    let weekdays = std::iter::successors(Some(Weekday::Mon), |w| Some(w.succ())).take(7);
 
     rsx! {
 

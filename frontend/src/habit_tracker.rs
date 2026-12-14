@@ -231,10 +231,17 @@ pub fn HabitTracker() -> Element {
                                                     class: if on { "cell on" } else { "cell" },
                                                     onclick: move |_| {
                                                         error.set(None);
-                                                        overrides.write().insert((id, date), new_val);
-                                                        spawn(async move {
+                                                        let prev_val = overrides.write().insert((id, date), new_val);
+                                                        spawn(async move { // Aufgabe im Hintergrund
                                                             if let Err(e) = save_entry(id, date, new_val).await {
-                                                                overrides.write().remove(&(id, date));
+                                                                match prev_val {
+                                                                    Some(old_val) => {
+                                                                        overrides.write().insert((id, date), old_val);
+                                                                    }
+                                                                    None => {
+                                                                        overrides.write().remove(&(id,date));
+                                                                    }
+                                                                }
                                                                 error.set(Some(e));
                                                             }
                                                         });

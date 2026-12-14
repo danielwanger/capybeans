@@ -362,7 +362,7 @@ button:disabled {
 
 
 /* Allgemeines Pop-up (pop_up_module)*/
-.pop-backdrop {
+.popup-backdrop {
     position: fixed;
     inset: 0;
     background: rgba(25, 38, 30, 0.48);
@@ -394,7 +394,7 @@ button:disabled {
     margin-bottom: 22px;
 }
 
-.pop-title {
+.popup-title {
     margin: 0;
     margin-bottom: 4px;
 }
@@ -403,7 +403,7 @@ button:disabled {
     margin: 0;
 }
 
-.pop-close {
+.popup-close {
     width: 36px;
     height: 36px;
     padding: 0;

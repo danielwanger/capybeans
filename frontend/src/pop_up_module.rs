@@ -26,10 +26,10 @@ pub fn Popup (title: String, subtitle: Option<String>, on_close: EventHandler<()
                 role: "dialog",
                 "aria-modal": "true",
                 // Klicks im Fenster sollen es nicht schließen
-                oncick: move |e| e.stop_propagation(),
+                onclick: move |e| e.stop_propagation(),
 
 
-                hader { class : "popup-header",
+                header { class : "popup-header",
                     div {
                         h2 { class:"popup-title", "{title}"}
                         // Optional grauer Untertietel unter der Überschrift

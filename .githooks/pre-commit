@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+
+set -eu
+
+echo "Running pre-commit checks..."
+
+# Rust-Code-Formatierung überprüfen
+echo "    Checking formatting:"
+cargo fmt --all -- --check
+
+# Rust-Code mit Clippy analysieren
+echo "    Running clippy:"
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+echo "All pre-commit hook checks passed."

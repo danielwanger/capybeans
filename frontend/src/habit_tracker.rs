@@ -27,7 +27,7 @@ struct CreateHabitRequest {
 }
 
 // Create one habit for the configured user.
- async fn create_habit(name: String, description: Option<String>) -> Result<Habit, String> {
+async fn create_habit(name: String, description: Option<String>) -> Result<Habit, String> {
     let payload = CreateHabitRequest {
         user_id: USER_ID.to_string(),
         name,
@@ -282,15 +282,14 @@ pub fn HabitTracker() -> Element {
             }
         }
 
-            Some(Err(error)) => rsx! {
-                p { "Fehler beim Laden: {error}" }
-            },
+        Some(Err(error)) => rsx! {
+            p { "Fehler beim Laden: {error}" }
+        },
 
-            None => rsx! {
+        None => rsx! {
                 p { "Habits werden geladen..." }
         },
     };
-
 
     rsx! {
         section {

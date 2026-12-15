@@ -82,6 +82,7 @@ pub async fn save_habit_entry(
     Ok(saved_entry)
 }
 
+// Completion-Status Abfrage
 async fn get_completion_status(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     habit_id: i64,

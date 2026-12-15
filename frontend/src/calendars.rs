@@ -1,5 +1,6 @@
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
-use dioxus::{html::div, logger::tracing, prelude::*};
+use dioxus::html::option::selected;
+use dioxus::{logger::tracing, prelude::*};
 use serde::Deserialize;
 use sqlx::encode::IsNull::No;
 use uuid::Uuid;
@@ -57,6 +58,10 @@ pub fn Calendar() -> Element {
     
      // use_signal dient zum Monatswechsel für die aktuelle ansicht
     let mut shown = use_signal(|| (today.year(), today.month()));
+
+    // angeklickter Tag -> Pop-up ist offen
+    let mut selected_day = use_signal(|| None::<NaiveDate>);
+    let mut notes = use_signal(Vec:: <CalendarNote>::new);
 
     let (year, month) = shown();
     let current_month = year == today.year() && month == today.month();
@@ -142,6 +147,18 @@ pub fn Calendar() -> Element {
                                 key: "{date}",
                                 class: if date == today { "calendar-day today"} 
                                 else{"calendar-day"}, "{date.day()}"
+                             },
+                             onclick: move |_| selected_day.set(Some(date)),
+                             span { "{date.day()}"}
+                             div {
+                                class: "calendar-notes",
+                                for note in notes.read().iter().filter(|n| n.occurs_on(date)){
+                                    span{
+                                        class: "note-dot",
+                                        title: "{note.title}"
+                                        if note.kind == NoteKind::Birthday { "🎂"} else {"•"}
+                                    }
+                                }
                              }
 
                         },

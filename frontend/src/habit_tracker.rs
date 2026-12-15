@@ -99,7 +99,7 @@ pub fn HabitTracker() -> Element {
 
     let mut week_offset = use_signal(|| 0i64);
     // lokale Map mit Schlüssel (habit_id, date) und Wert true/false
-    let mut overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);  
+    let mut overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);
     // Zellen (habit_id, date), die gerade gespeichert werden und gesperrt sind (Schlüssel wie bei overrides)
     let mut saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
     let mut error = use_signal(|| None::<String>);
@@ -115,11 +115,9 @@ pub fn HabitTracker() -> Element {
     let habits = use_resource(move || {
         let _ = refresh_habits(); // reines Abonnieren, Wert wird verworfen
         async move {
-            let response = reqwest::get(
-                format!("{API_URL}?user_id={USER_ID}")
-            )
-            .await
-            .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
+            let response = reqwest::get(format!("{API_URL}?user_id={USER_ID}"))
+                .await
+                .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
 
             // Überprüft, ob der Server geantwortet hat
             let response = response
@@ -152,12 +150,13 @@ pub fn HabitTracker() -> Element {
     });
 
     // Map mit Schlüssel (habit_id, date) und Wert true/false für direkten Zugriff
-    let server: HashMap<(i64, NaiveDate), bool> = match &*entries.read() { //returned einen Guard, auf dessen Inhalt zugegriffen und ausgeliehen wird
+    let server: HashMap<(i64, NaiveDate), bool> = match &*entries.read() {
+        //returned einen Guard, auf dessen Inhalt zugegriffen und ausgeliehen wird
         Some(Ok(list)) => list
             .iter()
             .map(|e| ((e.habit_id, e.entry_date), e.completed)) // in die Map kopiert
             .collect(),
-        None => HashMap::new(), // lädt noch
+        None => HashMap::new(),         // lädt noch
         Some(Err(_)) => HashMap::new(), // bei Fehler kommt Meldung (siehe unten)
     }; // Guard fällt, Ausleihe beendet
 
@@ -165,7 +164,8 @@ pub fn HabitTracker() -> Element {
     let entries_ready = matches!(&*entries.read(), Some(Ok(_)));
 
     // Funktion, um zu überprüfen, ob ein Habit für ein bestimmtes Datum erledigt ist
-    let is_done = |id: i64, d: NaiveDate| -> bool { // id und d werden kopiert
+    let is_done = |id: i64, d: NaiveDate| -> bool {
+        // id und d werden kopiert
         overrides
             .read() // Map wird ausgeliehen
             .get(&(id, d)) // zuerst lokale Änderungen

@@ -452,8 +452,16 @@ button:disabled {
     .habit-heading {
         align-items: flex-start;
     }
-}
+    
+    .cell {
+        width: 30px;
+        height: 30px;
+    }
 
+    .matrix .name-col {
+        padding-right: 6px;
+    }
+}
 
 /* Allgemeines Pop-up (pop_up_module)*/
 .popup-backdrop {

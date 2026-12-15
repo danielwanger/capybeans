@@ -15,7 +15,7 @@ pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
         .ok_or("Date out of range")?;
     Ok((next.year(), next.month()))
 }
-///Monat prüfen und vorherigen monat berechnen (Jahreswechsel mit checked-add-& sub-month berechnet über chrono)
+///Monat prüfen und vorherigen monat berechnen
 pub fn previous_months(year: i32, month: u32) -> Result<(i32, u32), String> {
     let prev = first_of_month(year, month)?
         .checked_sub_months(Months::new(1))
@@ -42,5 +42,3 @@ pub fn generate_calendar_days(year: i32, month: u32) -> Result<Vec<Option<u32>>,
 
     Ok(calendar_days)
 }
-
-

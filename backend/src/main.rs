@@ -1,4 +1,5 @@
 mod db;
+mod rewards;
 mod route;
 use sqlx::postgres::PgPoolOptions;
 use tower_http::cors::CorsLayer;

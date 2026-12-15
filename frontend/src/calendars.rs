@@ -5,6 +5,7 @@ use uuid::Uuid;
 
 use crate::calendar_logic::{generate_calendar_days, next_months, previous_months};
 
+/*
 #[derive(Debug, Clone, Deserialize)]
 struct CalendarEvent {
     id: i64,
@@ -16,6 +17,7 @@ struct CalendarEvent {
     all_day: bool,
     created_at: DateTime<Utc>,
 }
+*/
 
 fn weekday_name(weekday: Weekday) -> String {
     match weekday {
@@ -28,7 +30,7 @@ fn weekday_name(weekday: Weekday) -> String {
         Weekday::Sun => "Sun".to_string(),
     }
 }
-#[allow(non_snake_case)]
+
 #[component]
 pub fn Calendar() -> Element {
     let mut weekday = Weekday::Mon;

@@ -1,5 +1,5 @@
 use chrono::{DateTime, Datelike, Local, Utc, Weekday};
-use dioxus::{prelude::*};
+use dioxus::prelude::*;
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -44,7 +44,7 @@ pub fn Calendar() -> Element {
     // use_signal dient zum Monatswechsel für die aktuelle ansicht
     let mut current_date = use_signal(|| Local::now().date_naive());
     // Monatsname + Jahr (Dezember 2026)
-    let month_name = current_date().format("%B %Y").to_string(); 
+    let month_name = current_date().format("%B %Y").to_string();
 
     let calendar_days = generate_calendar_days(current_date().year(), current_date().month())
         .unwrap_or_else(|err| {
@@ -70,7 +70,7 @@ pub fn Calendar() -> Element {
                         eprintln!("Error calculating previous month: {}", err);
                         (current_date().year(), current_date().month())
                     });
-                    *current_date.write() = chrono::NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_else(|| { // * greift auf den Wert zu 
+                    *current_date.write() = chrono::NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_else(|| { // * greift auf den Wert zu
                         eprintln!("Error creating date for previous month: {}-{}", year, month);
                         current_date()
                     });

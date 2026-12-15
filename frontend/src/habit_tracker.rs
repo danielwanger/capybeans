@@ -1,11 +1,16 @@
-use chrono::{DateTime, Utc};
+// Datelike ist ein Trait (liefert Methoden wie year(), month(), day(), weekday() für jeden Typ, der es implementiert)
+use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
 
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
 const API_URL_ENTRY: &str = "http://127.0.0.1:3000/api/habits_entries";
 const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
+const DAYS: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; // DAYS als globales Array für den thead der Matrix
+const BEANS_PER_CHECK: usize = 3;
 
+// Habits
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 struct Habit {
     id: i64,
@@ -30,7 +35,7 @@ async fn create_habit(name: String, description: Option<String>) -> Result<Habit
     };
 
     let response = reqwest::Client::new()
-        .post(API_URL_ENTRY)
+        .post(API_URL)
         .json(&payload)
         .send()
         .await
@@ -44,8 +49,47 @@ async fn create_habit(name: String, description: Option<String>) -> Result<Habit
         .map_err(|error| format!("Could not read the created habit: {error}"))
 }
 
+// Habit entries
+
+// Format der Antwort
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+struct HabitEntry {
+    habit_id: i64,
+    entry_date: NaiveDate,
+    completed: bool,
+}
+
+// Format der Anfrage
+#[derive(Debug, Serialize)]
+struct SaveHabitEntryRequest {
+    user_id: String,
+    habit_id: i64,
+    entry_date: NaiveDate,
+    completed: bool,
+}
+
+// HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
+async fn save_entry(habit_id: i64, date: NaiveDate, completed: bool) -> Result<(), String> {
+    reqwest::Client::new()
+        .post(API_URL_ENTRY)
+        .json(&SaveHabitEntryRequest {
+            user_id: USER_ID.to_string(),
+            habit_id,
+            entry_date: date,
+            completed,
+        })
+        .send()
+        .await
+        .map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?
+        .error_for_status()
+        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?;
+    Ok(())
+}
+
 #[component]
 pub fn HabitTracker() -> Element {
+    // Komponente als Abonnent der Signale => automatische Aktualisierung der UI bei Änderung der Signale
+    // use_signal ist ein Hook, der die Komponente bei veränderten Wert neu rendert
     let mut show_pop = use_signal(|| false);
     let mut habit_name = use_signal(String::new);
     let mut habit_description = use_signal(String::new);
@@ -53,27 +97,82 @@ pub fn HabitTracker() -> Element {
     let mut is_saving = use_signal(|| false);
     let mut refresh_habits = use_signal(|| 0_u32);
 
-    // Autor: Luise
+    let mut week_offset = use_signal(|| 0i64);
+    // lokale Map mit Schlüssel (habit_id, date) und Wert true/false
+    let mut overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);  
+    // Zellen (habit_id, date), die gerade gespeichert werden und gesperrt sind (Schlüssel wie bei overrides)
+    let mut saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
+    let mut error = use_signal(|| None::<String>);
+
+    // Montag, Sonntag
+    let today = Local::now().date_naive(); // nur noch aktuelles Datum ohne Uhrzeit und Zeitzone
+    let monday = today - Duration::days(today.weekday().num_days_from_monday() as i64)
+        + Duration::weeks(week_offset());
+    let sunday = monday + Duration::days(6);
+    let week: Vec<NaiveDate> = (0..7).map(|i| monday + Duration::days(i)).collect();
+
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
-    let habits = use_resource(move || async move {
-        let response = reqwest::get(format!("{API_URL}?user_id={USER_ID}"))
+    let habits = use_resource(move || {
+        let _ = refresh_habits(); // reines Abonnieren, Wert wird verworfen
+        async move {
+            let response = reqwest::get(
+                format!("{API_URL}?user_id={USER_ID}")
+            )
             .await
             .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
 
-        // Überprüft, ob der Server geantwortet hat
-        let response = response
+            // Überprüft, ob der Server geantwortet hat
+            let response = response
+                .error_for_status()
+                .map_err(|e| format!("Serverfehler: {e}"))?;
+
+            // Umwandlung in JSON
+            let habits: Vec<Habit> = response
+                .json()
+                .await
+                .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))?;
+
+            // Gibt die Habits zurück bei Erfolg
+            Ok::<Vec<Habit>, String>(habits)
+        }
+    });
+
+    // GET Request, JSON wird in Vec<HabitEntry> umgewandelt
+    let entries = use_resource(|| async {
+        let response = reqwest::get(format!("{API_URL_ENTRY}?user_id={USER_ID}"))
+            .await
+            .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
             .error_for_status()
             .map_err(|e| format!("Serverfehler: {e}"))?;
 
-        // Umwandlung in JSON
-        let habits: Vec<Habit> = response
-            .json()
+        response
+            .json::<Vec<HabitEntry>>()
             .await
-            .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))?;
-
-        // Gibt die Habits zurück bei Erfolg
-        Ok::<Vec<Habit>, String>(habits)
+            .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))
     });
+
+    // Map mit Schlüssel (habit_id, date) und Wert true/false für direkten Zugriff
+    let server: HashMap<(i64, NaiveDate), bool> = match &*entries.read() { //returned einen Guard, auf dessen Inhalt zugegriffen und ausgeliehen wird
+        Some(Ok(list)) => list
+            .iter()
+            .map(|e| ((e.habit_id, e.entry_date), e.completed)) // in die Map kopiert
+            .collect(),
+        None => HashMap::new(), // lädt noch
+        Some(Err(_)) => HashMap::new(), // bei Fehler kommt Meldung (siehe unten)
+    }; // Guard fällt, Ausleihe beendet
+
+    // true, wenn Einträge erfolgreich geladen wurden
+    let entries_ready = matches!(&*entries.read(), Some(Ok(_)));
+
+    // Funktion, um zu überprüfen, ob ein Habit für ein bestimmtes Datum erledigt ist
+    let is_done = |id: i64, d: NaiveDate| -> bool { // id und d werden kopiert
+        overrides
+            .read() // Map wird ausgeliehen
+            .get(&(id, d)) // zuerst lokale Änderungen
+            .or_else(|| server.get(&(id, d))) // erst dann Server
+            .copied() // Wert wird kopiert
+            .unwrap_or(false)
+    };
 
     // Erstellt Kopie (wegen Ownership)
     let habits_data = habits.read().clone();
@@ -87,21 +186,101 @@ pub fn HabitTracker() -> Element {
                 p { "Select \"+ Add a Habit\" to create your first habit." }
             }
         },
-        Some(Ok(habits)) => rsx! {
-            //Gibt die Habits aus
-            div {
-                class: "habit-list",
-                for habit in habits {
-                    article {
-                        class: "habit-card",
-                        h3 { "{habit.name}" }
-                        p {
-                            "{habit.description.as_deref().unwrap_or(\"Keine Beschreibung\")}"
+        Some(Ok(habits)) => {
+            // Gesamtanzahl der erreichten Bohnen pro Woche
+            let total: usize = habits
+                .iter()
+                .map(|h| week.iter().filter(|d| is_done(h.id, **d)).count())
+                .sum::<usize>()
+                * BEANS_PER_CHECK;
+
+            // Matrix
+            rsx! {
+            table {
+                class: "matrix",
+                thead {
+                    tr {
+                        th {
+                            class: "name-col", "Meine Gewohnheiten"
                         }
+                        for (i, d) in week.iter().enumerate() {
+                            th {
+                                class: if *d == today { "today" } else { "" },
+                                "{DAYS[i]}"
+                                br {}
+                                small { "{d.day()}" }
+                            }
+                        }
+                        th { "Bohnen" }
                     }
                 }
+                    tbody {
+                        {habits.iter().map(|habit| { // äußere Schleife: Habits
+                            let beans = week.iter().filter(|d| is_done(habit.id, **d)).count() * BEANS_PER_CHECK;
+                            rsx! {
+                                tr { key: "{habit.id}",
+                                    td {
+                                        class: "name-col",
+                                        strong { "{habit.name}" }
+                                        br {}
+                                        small { "{habit.description.as_deref().unwrap_or(\"\")}" }
+                                    }
+
+                                    {week.iter().map(|d| { // innere Schleife: sieben Tage
+                                        let id = habit.id;
+                                        let date = *d;
+                                        let on = is_done(id, date);
+                                        let new_val = !on;
+                                        let busy = saving.read().contains(&(id, date)); // true, wenn Zelle gerade speichert
+                                        rsx! {
+                                            td { key: "{date}",
+                                                button {
+                                                    class: if on { "cell on" } else { "cell" },
+                                                    disabled: busy || !entries_ready,
+                                                    onclick: move |_| {
+                                                        if saving.read().contains(&(id, date)) { // nochmaliges Prüfen
+                                                            return;
+                                                        }
+                                                        error.set(None);
+                                                        saving.write().insert((id, date)); // Button wird gesperrt
+                                                        let prev_val = overrides.write().insert((id, date), new_val);
+                                                        spawn(async move { // Aufgabe im Hintergrund
+                                                            if let Err(e) = save_entry(id, date, new_val).await {
+                                                                match prev_val {
+                                                                    Some(old_val) => {
+                                                                        overrides.write().insert((id, date), old_val);
+                                                                    }
+                                                                    None => {
+                                                                        overrides.write().remove(&(id,date));
+                                                                    }
+                                                                }
+                                                                error.set(Some(e));
+                                                            }
+                                                            saving.write().remove(&(id, date)); // Button wird entsperrt
+                                                        });
+                                                    },
+                                                    if on { "✓" }
+                                                }
+                                            }
+                                        }
+                                    })}
+
+                                    td { class: "beans", "+{beans}" }
+
+                                }
+                            }
+                        })}
+                    }
+                }
+
+                div {
+                    class: "total",
+                    span { "Deine Bohnen diese Woche:"}
+                    strong { "{total}" }
+                }
+
             }
-        },
+        }
 
         Some(Err(error)) => rsx! {
             p { "Fehler beim Laden: {error}" }
@@ -131,6 +310,21 @@ pub fn HabitTracker() -> Element {
                     },
                     "+ Add a Habit"
                 }
+            }
+
+            // Navigation für die Woche (von Mo bis So) mit Pfeilen
+            div { class: "weeknav",
+                button { onclick: move |_| week_offset -= 1, "←" }
+                span {"{monday.format(\"%d.%m.\")} - {sunday.format(\"%d.%m.\")}"}
+                button { onclick: move |_| week_offset += 1, "→" }
+            }
+
+            if let Some(e) = error() {
+                p { class: "err", "{e}"}
+            }
+
+            if let Some(Err(e)) = &*entries.read() {
+                p { class: "err", "Einträge konnten nicht geladen werden: {e}" }
             }
 
             {habit_list}

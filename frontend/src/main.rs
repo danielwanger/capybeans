@@ -20,6 +20,8 @@ enum AppState {
     ToDo,
 }
 
+const CAPYBARA_IMG: Asset = asset!("/assets/images/capybara.png");
+
 // Autor: Luise
 // Startet Dioxus-Anwendung
 fn main() {
@@ -40,8 +42,10 @@ pub fn App() -> Element {
             href: asset!("/assets/main.css")
         }
 
-        h1 {
-            "CapyBeans"
+        header {
+            class: "header",
+            img { class: "capybara", src: CAPYBARA_IMG, alt: "Capybara" }
+            h1 { "CapyBeans" }
         }
 
         // Autor: Divjot

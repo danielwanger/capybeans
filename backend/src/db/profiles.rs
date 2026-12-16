@@ -1,3 +1,4 @@
+use crate::rewards;
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -27,4 +28,46 @@ pub async fn get_profile(pool: &PgPool, user_id: Uuid) -> Result<Option<Profile>
     // fetch_optional returned entweder Some oder None
     .fetch_optional(pool)
     .await
+}
+
+// Bohnen Abfrage vom Profil
+async fn get_profile_beans(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    user_id: Uuid,
+) -> Result<i32, sqlx::Error> {
+    let current_beans = sqlx::query_scalar::<_, i32>(
+        "SELECT beans
+            FROM public.profiles
+            WHERE id = $1
+            FOR UPDATE",
+    )
+    .bind(user_id)
+    .fetch_one(&mut **tx)
+    .await?;
+
+    Ok(current_beans)
+}
+
+// fügt erworbene Bohnen zu Profildaten hinzu
+pub async fn add_beans_to_profile(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    user_id: Uuid,
+    earned_beans: i32,
+) -> Result<(), sqlx::Error> {
+    let current_beans = get_profile_beans(tx, user_id).await?;
+    let new_beans = rewards::add_beans(current_beans, earned_beans);
+    let new_level = rewards::calculate_level(new_beans);
+
+    sqlx::query(
+        "UPDATE public.profiles
+            SET beans = $1, level = $2
+            WHERE id = $3",
+    )
+    .bind(new_beans)
+    .bind(new_level)
+    .bind(user_id)
+    .execute(&mut **tx)
+    .await?;
+
+    Ok(())
 }

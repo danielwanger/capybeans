@@ -1282,7 +1282,6 @@ dependencies = [
  "dioxus",
  "reqwest",
  "serde",
- "sqlx",
  "uuid",
 ]
 

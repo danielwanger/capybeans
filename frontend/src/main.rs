@@ -6,16 +6,9 @@ mod pop_up_module;
 
 //  Autor: Luise
 use crate::calendars::Calendar;
-use chrono::{DateTime, Utc};
 use dioxus::prelude::*;
 use habit_tracker::HabitTracker;
 use profile::Profile;
-use serde::Deserialize;
-use uuid::Uuid;
-
-// API-Konfiguration
-const API_URL: &str = "http://127.0.0.1:3000/api/habits";
-const TEST_USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 
 // Autor: Divjot
 #[derive(Clone, PartialEq)]
@@ -28,6 +21,8 @@ enum AppState {
     ToDo,
 }
 
+const CAPYBARA_IMG: Asset = asset!("/assets/images/capybara.png");
+
 // Autor: Luise
 // Startet Dioxus-Anwendung
 fn main() {
@@ -35,10 +30,10 @@ fn main() {
 }
 
 // Hauptkomponente der Benutzeroberfläche
+#[component]
 pub fn App() -> Element {
     // Autor: Divjot
     let mut app_state = use_signal(|| AppState::Dashboard);
-    let user = "User";
 
     // Autor: Luise
     rsx! {
@@ -48,8 +43,10 @@ pub fn App() -> Element {
             href: asset!("/assets/main.css")
         }
 
-        h1 {
-            "CapyBeans"
+        header {
+            class: "header",
+            img { class: "capybara", src: CAPYBARA_IMG, alt: "Capybara" }
+            h1 { "CapyBeans" }
         }
 
         // Autor: Divjot

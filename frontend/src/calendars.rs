@@ -18,6 +18,7 @@ struct CalendarEvent {
     all_day: bool,
     created_at: DateTime<Utc>,
 }
+*/
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum NoteKind {

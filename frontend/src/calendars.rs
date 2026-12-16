@@ -40,12 +40,9 @@ impl CalendarNote {
             NoteKind::Note => self.date == day,
             NoteKind::Birthday => match self.date.with_year(day.year()) {
                 Some(this_year) => this_year == day,
-                None => day.month() == 2 && day.day() == 28 // 29.02 nicht im Schaltjahr
-                
-            }
-            
+                None => day.month() == 2 && day.day() == 28, // 29.02 nicht im Schaltjahr
+            },
         }
-        
     }
 }
 
@@ -53,8 +50,8 @@ impl CalendarNote {
 #[component]
 pub fn Calendar() -> Element {
     let today = Local::now().date_naive();
-    
-     // use_signal dient zum Monatswechsel für die aktuelle ansicht
+
+    // use_signal dient zum Monatswechsel für die aktuelle ansicht
     let mut shown = use_signal(|| (today.year(), today.month()));
 
     // angeklickter Tag -> Pop-up ist offen
@@ -63,17 +60,15 @@ pub fn Calendar() -> Element {
     let (year, month) = shown();
     let current_month = year == today.year() && month == today.month();
 
-
-
     // Monatsname + Jahr (Dezember 2026)
     let month_name = NaiveDate::from_ymd_opt(year, month, 1)
         .map(|d| d.format("%B %Y").to_string())
-        .unwrap_or_default(); 
+        .unwrap_or_default();
 
     let calendar_days = generate_calendar_days(year, month).unwrap_or_else(|err| {
-            tracing::error!("Error generating calendar days: {err}");
-            Vec::new()
-        });
+        tracing::error!("Error generating calendar days: {err}");
+        Vec::new()
+    });
 
     // chrono kann Wochentage selbst als Text ausgeben (Mo-So)
     let weekdays = std::iter::successors(Some(Weekday::Mon), |w| Some(w.succ())).take(7);
@@ -81,7 +76,7 @@ pub fn Calendar() -> Element {
     rsx! {
 
          div { class: "calendar",
-            
+
             // Kopfzeile [<Monatsname>] [Today]
             div { class: "calendar-header",
                 div {}
@@ -95,8 +90,8 @@ pub fn Calendar() -> Element {
                                 match previous_months(y, m) {
                                     Ok(prev) => shown.set(prev),
                                     Err(err) => tracing::error!("Error calculating previous month: {err}")
-                                    
-                                }                            
+
+                                }
                             },
                             "❮"
                     }
@@ -111,20 +106,20 @@ pub fn Calendar() -> Element {
                                 match next_months(y, m) {
                                     Ok(next) => shown.set(next),
                                     Err(err) => tracing::error!("Error calculating next month: {err}")
-                                    
-                                }                            
+
+                                }
                             },
                             "❯"
                         }
                     }
-                    button { 
+                    button {
                         class: "calendar-today-button",
                         disabled: current_month,
                         onclick: move |_| shown.set((today.year(), today.month())),
                         "Today"
                     }
             }
-        
+
 
     // Wochentage horizontal anzeigen
            div {
@@ -140,11 +135,11 @@ pub fn Calendar() -> Element {
                     // aus der Zahl (10) ein echtes Datum machen
                     match day.and_then (|d| NaiveDate::from_ymd_opt(year, month, d)) {
                         Some(date) => rsx! {
-                            div { 
+                            div {
                                 key: "{date}",
-                                class: if date == today { "calendar-day today"} 
+                                class: if date == today { "calendar-day today"}
                                 else{"calendar-day"},
-                                
+
                                 onclick: move |_| selected_day.set(Some(date)),
                                 span { "{date.day()}"}
                             }
@@ -167,5 +162,5 @@ pub fn Calendar() -> Element {
 
             }
         }
-    }    
+    }
 }

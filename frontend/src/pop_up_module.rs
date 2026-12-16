@@ -1,10 +1,14 @@
 use dioxus::prelude::*;
 
-
 //Schließt sicher mit Escape, klick auf den Hintergrund und Button
 // den Inhalt (Buttons,...) gibt man als Kinder mit
 #[component]
-pub fn Popup (title: String, subtitle: Option<String>, on_close: EventHandler<()>, children: Element) -> Element {
+pub fn Popup(
+    title: String,
+    subtitle: Option<String>,
+    on_close: EventHandler<()>,
+    children: Element,
+) -> Element {
     rsx! {
         div{
             class: "popup-backdrop",
@@ -18,8 +22,8 @@ pub fn Popup (title: String, subtitle: Option<String>, on_close: EventHandler<()
                     on_close.call(());
                 }
             },
-            onclick: move |_| on_close.call(()), 
-        
+            onclick: move |_| on_close.call(()),
+
 
             div {
                 class: "popup",
@@ -37,7 +41,7 @@ pub fn Popup (title: String, subtitle: Option<String>, on_close: EventHandler<()
                             p { class: "popup-subtitle", "{sub}"}
                         }
                         }
-                        
+
                         button {
                             class: "popup-close",
                             "aria-label": "Close",

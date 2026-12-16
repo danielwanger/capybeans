@@ -43,4 +43,3 @@ pub fn generate_calendar_days(year: i32, month: u32) -> Result<Vec<Option<u32>>,
     Ok(calendar_days)
 }
 
-

@@ -461,6 +461,10 @@ button:disabled {
     .matrix .name-col {
         padding-right: 6px;
     }
+
+    .popup {
+        padding: 20px;
+    }
 }
 
 /* Allgemeines Pop-up (pop_up_module)*/
@@ -574,16 +578,7 @@ button:disabled {
     gap: 10px;
     margin-top: 12px;
 }
-
-/* .prmary-buttion, secondary-button und button:disables gibt es schon,
- die werden einfach mit benutzt */
-
- @media (max-width: 600px) {
-    .popup {
-        padding: 20px;
-    }
  
- }
  /* Kalendar*/
  
  .calendar {

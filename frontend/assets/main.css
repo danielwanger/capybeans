@@ -678,3 +678,8 @@ button:disabled {
     padding-right: 6px;
  }
 
+ /* von allen Icons die Farbe*/
+.calendar-note svg {
+    color: #287A46;
+}
+

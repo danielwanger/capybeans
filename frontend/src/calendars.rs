@@ -1,5 +1,7 @@
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
 use dioxus::{logger::tracing, prelude::*};
+use dioxus_free_icons::Icon;
+use dioxus_free_icons::icons::ld_icons::{LdBriefcaseBusiness, LdBriefcaseMedical, LdCake, LdLibraryBig, LdPartyPopper, LdPlane, LdSparkles, LdStar};
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -18,7 +20,7 @@ struct CalendarEvent {
     all_day: bool,
     created_at: DateTime<Utc>,
 }
-*/
+
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum NoteKind {
@@ -45,6 +47,23 @@ impl CalendarNote {
             },
         }
     }
+}
+#[component]
+fn NoteIcon(name: String, size: u32) ->Element {
+    let s = Some(size) ;
+    match name.as_str() {
+        "cake" => rsx! {Icon { icon: LdCake, width: s, height: s}},
+        "star" => rsx! {Icon { icon: LdStar, width: s, height: s}},
+        "sparkles" => rsx! {Icon { icon: LdSparkles, width: s, height: s}},
+        "party-popper" => rsx! {Icon {icon: LdPartyPopper, width: s, height: s}},
+        "plane" => rsx! {Icon {icon: LdPlane, width: s, height: s}},
+        "briefcase-medical" => rsx! {Icon {icon: LdBriefcaseMedical, width: s, height: s}},
+        "library-big" => rsx! {Icon {icon: LdLibraryBig, width: s, height: s}},
+        "briefcase-business" => rsx! {Icon {icon: LdBriefcaseBusiness, width: s, height: s}},
+        _ => rsx! {},
+
+    }
+    
 }
 
 #[allow(non_snake_case)]
@@ -159,7 +178,7 @@ pub fn Calendar() -> Element {
             Popup {
                 title: day.format("%d.%m.%Y"),
                 on_close: move |_| selected_day.set(None),
-                p {"Informationen kommen noch"}
+                p {NoteIcon {name: "party-popper".to_string(), size: 24}}
 
             }
         }

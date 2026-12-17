@@ -23,28 +23,25 @@ struct CalendarEvent {
 
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum NoteKind {
-    Note,
-    Birthday,
-}
-
-#[derive(Debug, Clone, PartialEq)]
 pub struct CalendarNote {
+    pub id: i64,
     pub date: NaiveDate,
     pub title: String,
     pub description: Option<String>,
-    pub kind: NoteKind,
+    pub icon: Option<String>,
+    pub recurring_yearly: bool,
 }
 
 impl CalendarNote {
     /// Notizen die nur an dem Tag aktiv sind (Geburtstage) jedes Jahr
     pub fn occurs_on(&self, day: NaiveDate) -> bool {
-        match self.kind {
-            NoteKind::Note => self.date == day,
-            NoteKind::Birthday => match self.date.with_year(day.year()) {
+        if !self.recurring_yearly {
+            self.date == day
+        } else {
+            match self.date.with_year(day.year()) {
                 Some(this_year) => this_year == day,
                 None => day.month() == 2 && day.day() == 28, // 29.02 nicht im Schaltjahr
-            },
+            }
         }
     }
 }
@@ -76,7 +73,11 @@ pub fn Calendar() -> Element {
 
     // angeklickter Tag -> Pop-up ist offen
     let mut selected_day = use_signal(|| None::<NaiveDate>);
-
+    
+    let mut notes = use_signal(|| vec![CalendarNote { 
+        id:1, date: today, title: "Test".to_string(), description: None, icon: Some("sparkles".to_string()), recurring_yearly: false,}]);
+    let mut next_id = use_signal(|| 1_i64); // später gibt Datenbank die id 
+    
     let (year, month) = shown();
     let current_month = year == today.year() && month == today.month();
 
@@ -154,16 +155,37 @@ pub fn Calendar() -> Element {
                 for (i, day) in calendar_days.into_iter().enumerate() {
                     // aus der Zahl (10) ein echtes Datum machen
                     match day.and_then (|d| NaiveDate::from_ymd_opt(year, month, d)) {
-                        Some(date) => rsx! {
-                            div {
-                                key: "{date}",
-                                class: if date == today { "calendar-day today"}
-                                else{"calendar-day"},
+                        Some(date) => {
+                            let day_notes: Vec<CalendarNote> = notes.read().iter().filter(|n| n.occurs_on(date)).cloned().collect();
+                                               
+                            rsx! {
+                                div {
+                                    key: "{date}",
+                                    class: if date == today { "calendar-day today"}
+                                    else{"calendar-day"},
+                                    
+                                    onclick: move |_| selected_day.set(Some(date)),
+                                    span { "{date.day()}"}
+                                    
+                                    for note in day_notes {
+                                        span {
+                                            key: "{note.id}",
+                                            class: {"calendar-note"},
+                                            title { "note.title" }, // Kurzinfo mit Titel
 
-                                onclick: move |_| selected_day.set(Some(date)),
-                                span { "{date.day()}"}
+                                            if let Some(icon) = note.icon {
+                                                NoteIcon { name: icon, size: 12 }
+                                            }
+                                            // Titel als text
+                                            "{note.title}"
+                                        }
+                                    }
+                                    
+                                    
+                                }
                             }
-                        },
+                        }
+                        
                         None => rsx! {
                             div { key: "empty-{i}", class: "calendar-day empty" }
                         },

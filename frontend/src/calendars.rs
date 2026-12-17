@@ -1,4 +1,8 @@
+use std::iter::Empty;
+
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
+use dioxus::html::data;
+use dioxus::html::style::title;
 use dioxus::{logger::tracing, prelude::*};
 use dioxus_free_icons::Icon;
 use dioxus_free_icons::icons::ld_icons::{LdBriefcaseBusiness, LdBriefcaseMedical, LdCake, LdLibraryBig, LdPartyPopper, LdPlane, LdSparkles, LdStar};
@@ -45,6 +49,16 @@ impl CalendarNote {
         }
     }
 }
+
+// später inhalt für Post-anfrag
+#[derive(Debug, Clone, PartialEq)]
+pub struct NewNote{
+    pub title: String,
+    pub description: Option<String>,
+    pub icon: Option<String>,
+    pub recurring_yearly: bool,
+}
+
 #[component]
 fn NoteIcon(name: String, size: u32) ->Element {
     let s = Some(size) ;
@@ -205,4 +219,58 @@ pub fn Calendar() -> Element {
             }
         }
     }
+}
+
+#[component]
+fn NotePopup(
+    data: NaiveDate, on_save: EventHandler<NewNote>, on_close: EventHandler<()>) -> Element {
+        let mut title = use_signal(String::new);
+
+        rsx! {
+            Popup { 
+                title: date.format("%d.%m.%Y").to_string(),
+                on_close,
+
+                form {
+                    class: "popup-form",
+                    onsubmit: move |e| {
+                        e.prevent_default(); // Seite nicht neu laden somit bleibt aktuell gespeichert
+                        title().trim().to_string(),
+                        
+                        if title {
+                            on_save.call(NewNote { title: (Test), description: None, icon: None, recurring_yearly: false })
+                        } else !title {
+                            return;
+                        }
+                    
+                        on_close.call(()); 
+                    },
+
+                    label { r#for: "note-titled", "Title" }
+                    input { 
+                        id: "note-titel",
+                        r#type: "text",
+                        placeholder: "Birthday",
+                        value: "{title}"
+                        oninput: move |e| title.set(e.value()) 
+                    }
+                        
+                    div { 
+                        class: "popup-actions",
+                        button { 
+                            class: "secondary-button",
+                            r#type: "button",
+                            onclick: move |_| on_close.call(()),
+                            "Cancel"
+                         }
+                         button { 
+                            class: "primary-button", 
+                            r#type: "submit", "Save Note"
+                          }
+                     }
+
+                }
+             }
+        }
+    
 }

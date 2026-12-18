@@ -1,8 +1,6 @@
-use std::iter::Empty;
+
 
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
-use dioxus::html::data;
-use dioxus::html::style::title;
 use dioxus::{logger::tracing, prelude::*};
 use dioxus_free_icons::Icon;
 use dioxus_free_icons::icons::ld_icons::{LdBriefcaseBusiness, LdBriefcaseMedical, LdCake, LdLibraryBig, LdPartyPopper, LdPlane, LdSparkles, LdStar};
@@ -188,7 +186,7 @@ pub fn Calendar() -> Element {
                                             title { "note.title" }, // Kurzinfo mit Titel
 
                                             if let Some(icon) = note.icon {
-                                                NoteIcon { name: icon, size: 12 }
+                                                NoteIcon { name: icon, size: 24 }
                                             }
                                             // Titel als text
                                             "{note.title}"
@@ -211,11 +209,22 @@ pub fn Calendar() -> Element {
         }
         // um Tag anzuklicken
         if let Some(day) = selected_day() {
-            Popup {
-                title: day.format("%d.%m.%Y"),
-                on_close: move |_| selected_day.set(None),
-                p {NoteIcon {name: "party-popper".to_string(), size: 24}}
+            NotePopup {
+                date: day,
+                on_save: move |new: NewNote| {
+                    let id = next_id();
+                    next_id.set(id + 1);
+                    notes.write().push(CalendarNote { 
+                        id, 
+                        date: day, 
+                        title: new.title, 
+                        description: new.description, 
+                        icon: new.icon, 
+                        recurring_yearly: new.recurring_yearly,
+                    });
+                },
 
+                on_close: move |_| selected_day.set(None),
             }
         }
     }
@@ -223,8 +232,11 @@ pub fn Calendar() -> Element {
 
 #[component]
 fn NotePopup(
-    data: NaiveDate, on_save: EventHandler<NewNote>, on_close: EventHandler<()>) -> Element {
+    date: NaiveDate, on_save: EventHandler<NewNote>, on_close: EventHandler<()>) -> Element {
         let mut title = use_signal(String::new);
+        let mut description = use_signal(String::new);
+        let mut icon = use_signal(|| None::<String>);
+        let mut yearly = use_signal(||false);
 
         rsx! {
             Popup { 
@@ -235,25 +247,38 @@ fn NotePopup(
                     class: "popup-form",
                     onsubmit: move |e| {
                         e.prevent_default(); // Seite nicht neu laden somit bleibt aktuell gespeichert
-                        title().trim().to_string(),
+                        let text = title().trim().to_string();
                         
-                        if title {
-                            on_save.call(NewNote { title: (Test), description: None, icon: None, recurring_yearly: false })
-                        } else !title {
+                        if text.is_empty() {
                             return;
                         }
-                    
+                        on_save.call(NewNote { 
+                            title: text, description: None, 
+                            icon: None, 
+                            recurring_yearly: false 
+                        });
                         on_close.call(()); 
                     },
 
-                    label { r#for: "note-titled", "Title" }
+                    label { r#for: "note-title", "Title" }
                     input { 
-                        id: "note-titel",
+                        id: "note-title",
                         r#type: "text",
-                        placeholder: "Birthday",
-                        value: "{title}"
-                        oninput: move |e| title.set(e.value()) 
+                        placeholder: "e.g. Birthday",
+                        value: "{title}",
+                        oninput: move |e| title.set(e.value()),
                     }
+
+                    label { r#for: "note-description", "Description (optional)" }
+                     
+                    textarea {  
+                        id: "note-description",
+                        rows: "3",
+                        placeholder: "Description for notes ...",
+                        value: "{description}",
+                        oninput: move |e| description.set(e.value()),
+                    }
+                        
                         
                     div { 
                         class: "popup-actions",

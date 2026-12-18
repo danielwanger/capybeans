@@ -544,7 +544,7 @@ button:disabled {
     font-weight: 600;
 }
 
-.popup input
+.popup input,
 .popup textarea {
     width: 100%;
     box-sizing: border-box;

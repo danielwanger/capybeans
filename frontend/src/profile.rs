@@ -1,3 +1,6 @@
+use crate::profile_logic::{
+    calculate_level, calculate_level_progress, total_beans_required_for_level,
+};
 use chrono::{DateTime, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use serde::Deserialize;
@@ -53,7 +56,12 @@ pub fn Profile() -> Element {
         None => return rsx! { p { "Profil wird geladen..." } },
     };
 
-    // Werte für rsx-Teil vorbereiten
+    //Levelberechnung
+    let level = calculate_level(p.beans);
+    let progress = calculate_level_progress(p.beans);
+    let progress_percent = progress * 100.0;
+
+    // Profilwerte für rsx-Teil vorbereiten
     let name = p.display_name.unwrap_or_else(|| "Ohne Namen".to_string());
     let initial = get_initial(name.as_str());
     let email = p.email.unwrap_or_else(|| "-".to_string());
@@ -81,10 +89,52 @@ pub fn Profile() -> Element {
 
             div {
                 class: "profile-header-info",
-                h3 { "{name}" }
-                p { "Level {p.level}" }
-                p { "Mitglied seit {member_since}" }
+
+                div {
+                    class: "profile-name-level",
+                    h3 { "{name}" }
+                    span {
+                        class: "level-badge",
+                        "Level {p.level}"
+                    }
+                }
+
+                p {
+                    class: "member-since",
+                    "Mitglied seit {member_since}"
+                }
             }
+
+            div {
+                    class: "level-progress",
+
+                    div {
+                        class: "level-progress-info",
+                        span { "Level-Fortschritt: " }
+                        span { "{progress_percent:.0} %" }
+                    }
+
+                    div {
+                        class: "level-progress-bar",
+                        div {
+                            class: "level-progress-fill",
+                            style: "width: {progress_percent}%;"
+                        }
+                    }
+
+                    div {
+                        class: "level-progress-footer",
+                        div {
+                            span { "{p.beans}" }
+                            small { "Bohnen gesammelt" }
+                        }
+
+                        div {
+                            span { "{total_beans_required_for_level(level + 1)}" }
+                            small { "Bohnen für Level {level + 1}" }
+                        }
+                    }
+                }
         }
 
         div {

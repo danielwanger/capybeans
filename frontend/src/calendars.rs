@@ -1,6 +1,9 @@
 
 
+use std::ops::Not;
+
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
+use dioxus::html::{desc, tr};
 use dioxus::{logger::tracing, prelude::*};
 use dioxus_free_icons::Icon;
 use dioxus_free_icons::icons::ld_icons::{LdBriefcaseBusiness, LdBriefcaseMedical, LdCake, LdLibraryBig, LdPartyPopper, LdPlane, LdSparkles, LdStar};
@@ -56,6 +59,10 @@ pub struct NewNote{
     pub icon: Option<String>,
     pub recurring_yearly: bool,
 }
+const NOTE_ICONS: [&str; 8] =[
+    "cake", "star", "sparkles", "party-popper", "plane", 
+    "briefcase-medical", "library-big",  "briefcase-business"
+];
 
 #[component]
 fn NoteIcon(name: String, size: u32) ->Element {
@@ -87,7 +94,7 @@ pub fn Calendar() -> Element {
     let mut selected_day = use_signal(|| None::<NaiveDate>);
     
     let mut notes = use_signal(|| vec![CalendarNote { 
-        id:1, date: today, title: "Test".to_string(), description: None, icon: Some("sparkles".to_string()), recurring_yearly: false,}]);
+        id:1, date: today, title: "Test".to_string(), description: None, icon: Some("sparkles".to_string()), recurring_yearly: true,}]);
     let mut next_id = use_signal(|| 1_i64); // später gibt Datenbank die id 
     
     let (year, month) = shown();
@@ -248,14 +255,16 @@ fn NotePopup(
                     onsubmit: move |e| {
                         e.prevent_default(); // Seite nicht neu laden somit bleibt aktuell gespeichert
                         let text = title().trim().to_string();
+                        let desc = description().trim().to_string();
                         
                         if text.is_empty() {
                             return;
                         }
                         on_save.call(NewNote { 
-                            title: text, description: None, 
-                            icon: None, 
-                            recurring_yearly: false 
+                            title: text, 
+                            description: (!desc.is_empty()).then_some(desc), 
+                            icon: icon(), 
+                            recurring_yearly: yearly(), 
                         });
                         on_close.call(()); 
                     },
@@ -270,7 +279,6 @@ fn NotePopup(
                     }
 
                     label { r#for: "note-description", "Description (optional)" }
-                     
                     textarea {  
                         id: "note-description",
                         rows: "3",
@@ -278,8 +286,38 @@ fn NotePopup(
                         value: "{description}",
                         oninput: move |e| description.set(e.value()),
                     }
-                        
-                        
+                     
+                    label { class: "popup-checkbox", 
+                        input { 
+                            r#type: "checkbox",
+                            checked: yearly(),
+                            onchange: move |e| yearly.set(e.checked()),
+                        }
+                        "Repeat every year (e.g. Birthday)"
+                    }
+
+                    label { "Icon (optionl)" }
+                    div { 
+                        class: "icon-picker",
+                        for name in NOTE_ICONS {
+                            button { 
+                                key: "{name}",
+                                r#type: "button", // aktuell wichtig sonst wird das formular abgeschickt
+                                class: if icon().as_deref() == Some(name) {"icon-option selected"} 
+                                else {"icon-option"},
+                                onclick: move |_| {
+                                    if icon().as_deref() == Some(name){
+                                        icon.set(None);
+                                    } else {
+                                        icon.set(Some(name.to_string()));
+                                    }
+                                    
+                                },
+                                NoteIcon { name: name.to_string(), size: 20 }
+                             }
+                        }
+                     }
+
                     div { 
                         class: "popup-actions",
                         button { 

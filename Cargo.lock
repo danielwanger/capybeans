@@ -1272,7 +1272,6 @@ dependencies = [
  "dioxus",
  "reqwest",
  "serde",
- "uuid",
 ]
 
 [[package]]

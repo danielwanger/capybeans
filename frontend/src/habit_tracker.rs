@@ -1,6 +1,7 @@
 // Datelike ist ein Trait (liefert Methoden wie year(), month(), day(), weekday() für jeden Typ, der es implementiert)
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ArrowLeft, ArrowRight, Check, Plus, X};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
@@ -259,7 +260,7 @@ pub fn HabitTracker() -> Element {
                                                             saving.write().remove(&(id, date)); // Button wird entsperrt
                                                         });
                                                     },
-                                                    if on { "✓" }
+                                                    if on { Check { size: 16 } }
                                                 }
                                             }
                                         }
@@ -308,15 +309,16 @@ pub fn HabitTracker() -> Element {
                         save_error.set(None);
                         show_pop.set(true);
                     },
-                    "+ Add a Habit"
+                    Plus { size: 16 }
+                    span { "Add a Habit" }
                 }
             }
 
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
-                button { onclick: move |_| week_offset -= 1, "←" }
+                button { onclick: move |_| week_offset -= 1, ArrowLeft { size: 18 } }
                 span {"{monday.format(\"%d.%m.\")} - {sunday.format(\"%d.%m.\")}"}
-                button { onclick: move |_| week_offset += 1, "→" }
+                button { onclick: move |_| week_offset += 1, ArrowRight { size: 18 } }
             }
 
             if let Some(e) = error() {
@@ -354,7 +356,7 @@ pub fn HabitTracker() -> Element {
                                     show_pop.set(false);
                                     save_error.set(None);
                                 },
-                                "×"
+                                X { size: 18 }
                             }
                         }
 

@@ -22,11 +22,20 @@ h1 {
     padding: 0;
 }
 
+/* Capybara-Bilder */
 .capybara {
     width: 70px;
     height: 70px;
     border-radius: 100%;
     object-fit: cover;
+}
+
+.capybara-habit-tracker {
+    height: 80px;
+    width: 90px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin: 0;
 }
 
 /* Navigation */
@@ -418,10 +427,9 @@ button:disabled {
 
 .total {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
     margin-top: 12px;
-
 }
 
 .total strong {

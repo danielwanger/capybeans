@@ -1,7 +1,5 @@
 
 
-use std::ops::Not;
-
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
 use dioxus::html::{desc, tr};
 use dioxus::{logger::tracing, prelude::*};
@@ -93,8 +91,7 @@ pub fn Calendar() -> Element {
     // angeklickter Tag -> Pop-up ist offen
     let mut selected_day = use_signal(|| None::<NaiveDate>);
     
-    let mut notes = use_signal(|| vec![CalendarNote { 
-        id:1, date: today, title: "Test".to_string(), description: None, icon: Some("sparkles".to_string()), recurring_yearly: true,}]);
+    let mut notes = use_signal(|| Vec::<CalendarNote>::new());
     let mut next_id = use_signal(|| 1_i64); // später gibt Datenbank die id 
     
     let (year, month) = shown();
@@ -193,7 +190,7 @@ pub fn Calendar() -> Element {
                                             title { "note.title" }, // Kurzinfo mit Titel
 
                                             if let Some(icon) = note.icon {
-                                                NoteIcon { name: icon, size: 24 }
+                                                NoteIcon { name: icon, size: 20 }
                                             }
                                             // Titel als text
                                             "{note.title}"
@@ -218,6 +215,8 @@ pub fn Calendar() -> Element {
         if let Some(day) = selected_day() {
             NotePopup {
                 date: day,
+                // die Notizen des Tages
+                existing: notes.read().iter().filter(|n| n.occurs_on(day)).cloned().collect::<Vec<_>>(),
                 on_save: move |new: NewNote| {
                     let id = next_id();
                     next_id.set(id + 1);
@@ -230,6 +229,10 @@ pub fn Calendar() -> Element {
                         recurring_yearly: new.recurring_yearly,
                     });
                 },
+                
+                on_delete: move |id: i64| {
+                    notes.write().retain(|n| n.id != id);
+                },
 
                 on_close: move |_| selected_day.set(None),
             }
@@ -239,16 +242,68 @@ pub fn Calendar() -> Element {
 
 #[component]
 fn NotePopup(
-    date: NaiveDate, on_save: EventHandler<NewNote>, on_close: EventHandler<()>) -> Element {
+    date: NaiveDate, 
+    on_save: EventHandler<NewNote>, 
+    on_close: EventHandler<()>,
+    existing: Vec<CalendarNote>,
+    on_delete: EventHandler<i64>,
+) -> Element {
         let mut title = use_signal(String::new);
         let mut description = use_signal(String::new);
         let mut icon = use_signal(|| None::<String>);
         let mut yearly = use_signal(||false);
-
+        
         rsx! {
             Popup { 
                 title: date.format("%d.%m.%Y").to_string(),
                 on_close,
+
+                if !existing.is_empty() {
+                    ul { class: "note-list", 
+               
+                        for note in existing {
+                            li {
+                                key: "{note.id}",
+                                class: "note-item",
+
+                                span { 
+                                    class: "note-item-icon",
+                                       if let Some(icon) = note.icon {
+                                        NoteIcon { name: icon, size: 20 }
+                                    }
+                                }
+
+                                div { 
+                                    class: "note-item-text",
+                                    strong { "{note.title}"}
+                                    if note.recurring_yearly {
+                                        span { 
+                                            class: "note-item-tag", "every year",
+                                         }
+
+                                        if let Some(d) = &note.description {
+                                            p { "{d}" }
+                                        }
+                                    }                  
+                                    // zum Löschen
+                                    button { 
+                                        class: "note-item-delete",
+                                        r#type: "button",
+                                        "aria-label": "Delete note",
+                                        onclick: move |_| on_delete.call(note.id),
+                                        "✕"
+
+                                     }         
+                                } 
+                            },
+                        }
+                    }
+                }
+
+                
+                       
+                      
+
 
                 form {
                     class: "popup-form",
@@ -317,6 +372,7 @@ fn NotePopup(
                              }
                         }
                      }
+                    
 
                     div { 
                         class: "popup-actions",

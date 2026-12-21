@@ -643,11 +643,14 @@ button:disabled {
 
 
  .calendar-day {
-    height: 64px;
+    min-height: 84px;
+    min-width: 0; /*damit Titel mit "..." abgeschnitten wird*/
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    padding: 6px 4px;
+    box-sizing: border-box;
     gap: 2px;
     border: 1px solid transparent; 
     border-radius: 10px;
@@ -678,8 +681,116 @@ button:disabled {
     padding-right: 6px;
  }
 
- /* von allen Icons die Farbe*/
+ .calendar-note {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 1px 6px;
+    background: #e9f0e9;
+    color: #344e41;
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 6px;
+ }
+
 .calendar-note svg {
-    color: #287A46;
+    color: #287A46; /* von allen Icons die Farbe*/
+    flex-shrink: 0; /*icon nie zusammendrücken*/
 }
 
+/*Notizen-liste im Popup*/
+
+.note-list {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+/*eine Notiz [icon] [text] [x]*/
+.note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e8e2d7;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.note-item-icon {
+    width: 22px;
+    display: flex;
+    justify-content: center;
+
+}
+
+.note-item-text {
+    flex: 1;
+    min-width: 0;
+    color: #344e41;
+}
+
+.note-item-text p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
+.note-item-tag {
+    margin-left: 8px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #e9f0e9;
+    font-size: 0.75rem;
+}
+
+.note-item-delete {
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+    color: #6b7a76;
+    cursor: pointer;
+}
+
+/* Icon-Auswahl im Formular*/
+
+.icon-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.popup .icon-option {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d5ddcf;
+    border-radius: 9px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.popup .icon-option:hover {
+    background: #f3f6ef;
+}
+
+
+.popup .icon-option.selected {
+    border-color: #588157;
+    background-color: #9fd83d;
+    outline: 2px solid #a3b18a;
+}

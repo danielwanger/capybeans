@@ -1,7 +1,4 @@
-
-
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
-use dioxus::html::{desc, tr};
 use dioxus::{logger::tracing, prelude::*};
 use dioxus_free_icons::Icon;
 use dioxus_free_icons::icons::ld_icons::{LdBriefcaseBusiness, LdBriefcaseMedical, LdCake, LdLibraryBig, LdPartyPopper, LdPlane, LdSparkles, LdStar};
@@ -91,7 +88,7 @@ pub fn Calendar() -> Element {
     // angeklickter Tag -> Pop-up ist offen
     let mut selected_day = use_signal(|| None::<NaiveDate>);
     
-    let mut notes = use_signal(|| Vec::<CalendarNote>::new());
+    let mut notes = use_signal(Vec::<CalendarNote>::new);
     let mut next_id = use_signal(|| 1_i64); // später gibt Datenbank die id 
     
     let (year, month) = shown();
@@ -161,8 +158,8 @@ pub fn Calendar() -> Element {
     // Wochentage horizontal anzeigen
            div {
             class: "calendar-weekdays",
-            for weekdays in weekdays {
-                div { "{weekdays}" }
+            for weekday in weekdays {
+                div { "{weekday}" }
                 }
             }
     // Tage des Monats anzeigen mit passendem Abstand zu den Wochentagen
@@ -186,11 +183,11 @@ pub fn Calendar() -> Element {
                                     for note in day_notes {
                                         span {
                                             key: "{note.id}",
-                                            class: {"calendar-note"},
-                                            title { "note.title" }, // Kurzinfo mit Titel
+                                            class: "calendar-note",
+                                            title:  "{note.title}", // Kurzinfo mit Titel
 
-                                            if let Some(icon) = note.icon {
-                                                NoteIcon { name: icon, size: 20 }
+                                            if let Some(icon_name) = note.icon {
+                                                NoteIcon { name: icon_name, size: 18 }
                                             }
                                             // Titel als text
                                             "{note.title}"
@@ -268,8 +265,8 @@ fn NotePopup(
 
                                 span { 
                                     class: "note-item-icon",
-                                       if let Some(icon) = note.icon {
-                                        NoteIcon { name: icon, size: 20 }
+                                    if let Some(icon_name) = note.icon {
+                                        NoteIcon { name: icon_name, size: 20 }
                                     }
                                 }
 
@@ -280,22 +277,21 @@ fn NotePopup(
                                         span { 
                                             class: "note-item-tag", "every year",
                                          }
-
-                                        if let Some(d) = &note.description {
-                                            p { "{d}" }
-                                        }
-                                    }                  
+                                    }
+                                    if let Some(d) = &note.description {
+                                       p { "{d}" }
+                                    }
+                                }                     
                                     // zum Löschen
-                                    button { 
-                                        class: "note-item-delete",
-                                        r#type: "button",
-                                        "aria-label": "Delete note",
-                                        onclick: move |_| on_delete.call(note.id),
-                                        "✕"
+                                button { 
+                                    class: "note-item-delete",
+                                    r#type: "button",
+                                    "aria-label": "Delete note",
+                                    onclick: move |_| on_delete.call(note.id),
+                                    "✕"
 
-                                     }         
-                                } 
-                            },
+                                }             
+                            }
                         }
                     }
                 }
@@ -351,7 +347,7 @@ fn NotePopup(
                         "Repeat every year (e.g. Birthday)"
                     }
 
-                    label { "Icon (optionl)" }
+                    label { "Icon (optional)" }
                     div { 
                         class: "icon-picker",
                         for name in NOTE_ICONS {

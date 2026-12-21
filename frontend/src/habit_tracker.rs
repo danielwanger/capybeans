@@ -315,7 +315,7 @@ pub fn HabitTracker() -> Element {
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
                 button { onclick: move |_| week_offset -= 1, "←" }
-                span {"{monday.format(\"%d.%m.\")} - {sunday.format(\"%d.%m.\")}"}
+                span {"{monday.format(\"%d.%m.%Y\")} - {sunday.format(\"%d.%m.%Y\")}"}
                 button { onclick: move |_| week_offset += 1, "→" }
             }
 

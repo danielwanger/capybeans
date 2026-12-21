@@ -45,7 +45,7 @@ fn get_initial(name: &str) -> char {
 }
 
 #[component]
-pub fn Profile() -> Element {
+pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
     let profile = use_resource(load_profile);
     // Kopie, damit nicht auf geliehenen Daten arbeiten (siehe Ownership)
     let profile_data = profile.read().clone();
@@ -93,6 +93,7 @@ pub fn Profile() -> Element {
                 div {
                     class: "profile-name-level",
                     h3 { "{name}" }
+
                     span {
                         class: "level-badge",
                         "Level {p.level}"
@@ -132,6 +133,18 @@ pub fn Profile() -> Element {
                         div {
                             span { "{total_beans_required_for_level(level + 1)}" }
                             small { "Bohnen für Level {level + 1}" }
+                        }
+                    }
+
+                    if show_level_up() {
+                        div {
+                            class: "level-up-animation",
+                            onanimationend: move |_| show_level_up.set(false),
+
+                            img {
+                                src: asset!("/assets/images/capybara-level-up.gif"),
+                                alt: "Capybara feiert den Levelaufstieg"
+                            }
                         }
                     }
                 }

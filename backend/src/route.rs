@@ -79,7 +79,7 @@ async fn get_habits_entries(
 async fn new_habit_entry(
     State(pool): State<PgPool>,
     Json(data): Json<RequestHabitEntry>,
-) -> Result<Json<habits_entries::HabitEntry>, StatusCode> {
+) -> Result<Json<habits_entries::HabitEntryResponse>, StatusCode> {
     habits_entries::save_habit_entry(
         &pool,
         data.user_id,

@@ -15,6 +15,12 @@ pub struct HabitEntry {
     pub completed: bool,
 }
 
+#[derive(Serialize, Deserialize, Debug)]
+pub struct HabitEntryResponse {
+    pub entry: HabitEntry,
+    pub leveled_up: bool,
+}
+
 // asynchrone Funktion, die einen Vektor mit allen HabitEntries ausspuckt pro User
 pub async fn list_habit_entries(
     pool: &PgPool,
@@ -37,7 +43,7 @@ pub async fn save_habit_entry(
     habit_id: i64,
     entry_date: naive::NaiveDate,
     completed: bool,
-) -> Result<HabitEntry, sqlx::Error> {
+) -> Result<HabitEntryResponse, sqlx::Error> {
     let mut tx = pool.begin().await?;
     // Datensatz sperren für Transaktion
     sqlx::query(
@@ -55,8 +61,10 @@ pub async fn save_habit_entry(
 
     let bean_change = calculate_bean_change(previous_completed, completed);
 
+    let mut leveled_up = false;
+
     if bean_change != 0 {
-        add_beans_to_profile(&mut tx, user_id, bean_change).await?;
+        leveled_up = add_beans_to_profile(&mut tx, user_id, bean_change).await?;
     }
 
     let saved_entry = sqlx::query_as::<_, HabitEntry>(
@@ -78,7 +86,10 @@ pub async fn save_habit_entry(
 
     tx.commit().await?;
 
-    Ok(saved_entry)
+    Ok(HabitEntryResponse {
+        entry: saved_entry,
+        leveled_up,
+    })
 }
 
 fn calculate_bean_change(previous_completed: Option<bool>, completed: bool) -> i32 {

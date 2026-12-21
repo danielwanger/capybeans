@@ -1,7 +1,10 @@
 use chrono::{DateTime, Datelike, Local, NaiveDate, Utc, Weekday};
 use dioxus::{logger::tracing, prelude::*};
 use dioxus_free_icons::Icon;
-use dioxus_free_icons::icons::ld_icons::{LdBriefcaseBusiness, LdBriefcaseMedical, LdCake, LdLibraryBig, LdPartyPopper, LdPlane, LdSparkles, LdStar};
+use dioxus_free_icons::icons::ld_icons::{
+    LdBriefcaseBusiness, LdBriefcaseMedical, LdCake, LdLibraryBig, LdPartyPopper, LdPlane,
+    LdSparkles, LdStar,
+};
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -20,7 +23,6 @@ struct CalendarEvent {
     all_day: bool,
     created_at: DateTime<Utc>,
 }
-
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct CalendarNote {
@@ -48,20 +50,26 @@ impl CalendarNote {
 
 // später inhalt für Post-anfrag
 #[derive(Debug, Clone, PartialEq)]
-pub struct NewNote{
+pub struct NewNote {
     pub title: String,
     pub description: Option<String>,
     pub icon: Option<String>,
     pub recurring_yearly: bool,
 }
-const NOTE_ICONS: [&str; 8] =[
-    "cake", "star", "sparkles", "party-popper", "plane", 
-    "briefcase-medical", "library-big",  "briefcase-business"
+const NOTE_ICONS: [&str; 8] = [
+    "cake",
+    "star",
+    "sparkles",
+    "party-popper",
+    "plane",
+    "briefcase-medical",
+    "library-big",
+    "briefcase-business",
 ];
 
 #[component]
-fn NoteIcon(name: String, size: u32) ->Element {
-    let s = Some(size) ;
+fn NoteIcon(name: String, size: u32) -> Element {
+    let s = Some(size);
     match name.as_str() {
         "cake" => rsx! {Icon { icon: LdCake, width: s, height: s}},
         "star" => rsx! {Icon { icon: LdStar, width: s, height: s}},
@@ -72,9 +80,7 @@ fn NoteIcon(name: String, size: u32) ->Element {
         "library-big" => rsx! {Icon {icon: LdLibraryBig, width: s, height: s}},
         "briefcase-business" => rsx! {Icon {icon: LdBriefcaseBusiness, width: s, height: s}},
         _ => rsx! {},
-
     }
-    
 }
 
 #[allow(non_snake_case)]
@@ -87,10 +93,10 @@ pub fn Calendar() -> Element {
 
     // angeklickter Tag -> Pop-up ist offen
     let mut selected_day = use_signal(|| None::<NaiveDate>);
-    
+
     let mut notes = use_signal(Vec::<CalendarNote>::new);
     let mut next_id = use_signal(|| 1_i64); // später gibt Datenbank die id 
-    
+
     let (year, month) = shown();
     let current_month = year == today.year() && month == today.month();
 
@@ -170,16 +176,16 @@ pub fn Calendar() -> Element {
                     match day.and_then (|d| NaiveDate::from_ymd_opt(year, month, d)) {
                         Some(date) => {
                             let day_notes: Vec<CalendarNote> = notes.read().iter().filter(|n| n.occurs_on(date)).cloned().collect();
-                                               
+
                             rsx! {
                                 div {
                                     key: "{date}",
                                     class: if date == today { "calendar-day today"}
                                     else{"calendar-day"},
-                                    
+
                                     onclick: move |_| selected_day.set(Some(date)),
                                     span { "{date.day()}"}
-                                    
+
                                     for note in day_notes {
                                         span {
                                             key: "{note.id}",
@@ -193,12 +199,12 @@ pub fn Calendar() -> Element {
                                             "{note.title}"
                                         }
                                     }
-                                    
-                                    
+
+
                                 }
                             }
                         }
-                        
+
                         None => rsx! {
                             div { key: "empty-{i}", class: "calendar-day empty" }
                         },
@@ -217,16 +223,16 @@ pub fn Calendar() -> Element {
                 on_save: move |new: NewNote| {
                     let id = next_id();
                     next_id.set(id + 1);
-                    notes.write().push(CalendarNote { 
-                        id, 
-                        date: day, 
-                        title: new.title, 
-                        description: new.description, 
-                        icon: new.icon, 
+                    notes.write().push(CalendarNote {
+                        id,
+                        date: day,
+                        title: new.title,
+                        description: new.description,
+                        icon: new.icon,
                         recurring_yearly: new.recurring_yearly,
                     });
                 },
-                
+
                 on_delete: move |id: i64| {
                     notes.write().retain(|n| n.id != id);
                 },
@@ -239,153 +245,152 @@ pub fn Calendar() -> Element {
 
 #[component]
 fn NotePopup(
-    date: NaiveDate, 
-    on_save: EventHandler<NewNote>, 
+    date: NaiveDate,
+    on_save: EventHandler<NewNote>,
     on_close: EventHandler<()>,
     existing: Vec<CalendarNote>,
     on_delete: EventHandler<i64>,
 ) -> Element {
-        let mut title = use_signal(String::new);
-        let mut description = use_signal(String::new);
-        let mut icon = use_signal(|| None::<String>);
-        let mut yearly = use_signal(||false);
-        
-        rsx! {
-            Popup { 
-                title: date.format("%d.%m.%Y").to_string(),
-                on_close,
+    let mut title = use_signal(String::new);
+    let mut description = use_signal(String::new);
+    let mut icon = use_signal(|| None::<String>);
+    let mut yearly = use_signal(|| false);
 
-                if !existing.is_empty() {
-                    ul { class: "note-list", 
-               
-                        for note in existing {
-                            li {
-                                key: "{note.id}",
-                                class: "note-item",
+    rsx! {
+        Popup {
+            title: date.format("%d.%m.%Y").to_string(),
+            on_close,
 
-                                span { 
-                                    class: "note-item-icon",
-                                    if let Some(icon_name) = note.icon {
-                                        NoteIcon { name: icon_name, size: 20 }
-                                    }
+            if !existing.is_empty() {
+                ul { class: "note-list",
+
+                    for note in existing {
+                        li {
+                            key: "{note.id}",
+                            class: "note-item",
+
+                            span {
+                                class: "note-item-icon",
+                                if let Some(icon_name) = note.icon {
+                                    NoteIcon { name: icon_name, size: 20 }
                                 }
+                            }
 
-                                div { 
-                                    class: "note-item-text",
-                                    strong { "{note.title}"}
-                                    if note.recurring_yearly {
-                                        span { 
-                                            class: "note-item-tag", "every year",
-                                         }
-                                    }
-                                    if let Some(d) = &note.description {
-                                       p { "{d}" }
-                                    }
-                                }                     
-                                    // zum Löschen
-                                button { 
-                                    class: "note-item-delete",
-                                    r#type: "button",
-                                    "aria-label": "Delete note",
-                                    onclick: move |_| on_delete.call(note.id),
-                                    "✕"
+                            div {
+                                class: "note-item-text",
+                                strong { "{note.title}"}
+                                if note.recurring_yearly {
+                                    span {
+                                        class: "note-item-tag", "every year",
+                                     }
+                                }
+                                if let Some(d) = &note.description {
+                                   p { "{d}" }
+                                }
+                            }
+                                // zum Löschen
+                            button {
+                                class: "note-item-delete",
+                                r#type: "button",
+                                "aria-label": "Delete note",
+                                onclick: move |_| on_delete.call(note.id),
+                                "✕"
 
-                                }             
                             }
                         }
                     }
                 }
-
-                
-                       
-                      
+            }
 
 
-                form {
-                    class: "popup-form",
-                    onsubmit: move |e| {
-                        e.prevent_default(); // Seite nicht neu laden somit bleibt aktuell gespeichert
-                        let text = title().trim().to_string();
-                        let desc = description().trim().to_string();
-                        
-                        if text.is_empty() {
-                            return;
-                        }
-                        on_save.call(NewNote { 
-                            title: text, 
-                            description: (!desc.is_empty()).then_some(desc), 
-                            icon: icon(), 
-                            recurring_yearly: yearly(), 
-                        });
-                        on_close.call(()); 
-                    },
 
-                    label { r#for: "note-title", "Title" }
-                    input { 
-                        id: "note-title",
-                        r#type: "text",
-                        placeholder: "e.g. Birthday",
-                        value: "{title}",
-                        oninput: move |e| title.set(e.value()),
+
+
+
+            form {
+                class: "popup-form",
+                onsubmit: move |e| {
+                    e.prevent_default(); // Seite nicht neu laden somit bleibt aktuell gespeichert
+                    let text = title().trim().to_string();
+                    let desc = description().trim().to_string();
+
+                    if text.is_empty() {
+                        return;
                     }
+                    on_save.call(NewNote {
+                        title: text,
+                        description: (!desc.is_empty()).then_some(desc),
+                        icon: icon(),
+                        recurring_yearly: yearly(),
+                    });
+                    on_close.call(());
+                },
 
-                    label { r#for: "note-description", "Description (optional)" }
-                    textarea {  
-                        id: "note-description",
-                        rows: "3",
-                        placeholder: "Description for notes ...",
-                        value: "{description}",
-                        oninput: move |e| description.set(e.value()),
-                    }
-                     
-                    label { class: "popup-checkbox", 
-                        input { 
-                            r#type: "checkbox",
-                            checked: yearly(),
-                            onchange: move |e| yearly.set(e.checked()),
-                        }
-                        "Repeat every year (e.g. Birthday)"
-                    }
-
-                    label { "Icon (optional)" }
-                    div { 
-                        class: "icon-picker",
-                        for name in NOTE_ICONS {
-                            button { 
-                                key: "{name}",
-                                r#type: "button", // aktuell wichtig sonst wird das formular abgeschickt
-                                class: if icon().as_deref() == Some(name) {"icon-option selected"} 
-                                else {"icon-option"},
-                                onclick: move |_| {
-                                    if icon().as_deref() == Some(name){
-                                        icon.set(None);
-                                    } else {
-                                        icon.set(Some(name.to_string()));
-                                    }
-                                    
-                                },
-                                NoteIcon { name: name.to_string(), size: 20 }
-                             }
-                        }
-                     }
-                    
-
-                    div { 
-                        class: "popup-actions",
-                        button { 
-                            class: "secondary-button",
-                            r#type: "button",
-                            onclick: move |_| on_close.call(()),
-                            "Cancel"
-                         }
-                         button { 
-                            class: "primary-button", 
-                            r#type: "submit", "Save Note"
-                          }
-                     }
-
+                label { r#for: "note-title", "Title" }
+                input {
+                    id: "note-title",
+                    r#type: "text",
+                    placeholder: "e.g. Birthday",
+                    value: "{title}",
+                    oninput: move |e| title.set(e.value()),
                 }
-             }
-        }
-    
+
+                label { r#for: "note-description", "Description (optional)" }
+                textarea {
+                    id: "note-description",
+                    rows: "3",
+                    placeholder: "Description for notes ...",
+                    value: "{description}",
+                    oninput: move |e| description.set(e.value()),
+                }
+
+                label { class: "popup-checkbox",
+                    input {
+                        r#type: "checkbox",
+                        checked: yearly(),
+                        onchange: move |e| yearly.set(e.checked()),
+                    }
+                    "Repeat every year (e.g. Birthday)"
+                }
+
+                label { "Icon (optional)" }
+                div {
+                    class: "icon-picker",
+                    for name in NOTE_ICONS {
+                        button {
+                            key: "{name}",
+                            r#type: "button", // aktuell wichtig sonst wird das formular abgeschickt
+                            class: if icon().as_deref() == Some(name) {"icon-option selected"}
+                            else {"icon-option"},
+                            onclick: move |_| {
+                                if icon().as_deref() == Some(name){
+                                    icon.set(None);
+                                } else {
+                                    icon.set(Some(name.to_string()));
+                                }
+
+                            },
+                            NoteIcon { name: name.to_string(), size: 20 }
+                         }
+                    }
+                 }
+
+
+                div {
+                    class: "popup-actions",
+                    button {
+                        class: "secondary-button",
+                        r#type: "button",
+                        onclick: move |_| on_close.call(()),
+                        "Cancel"
+                     }
+                     button {
+                        class: "primary-button",
+                        r#type: "submit", "Save Note"
+                      }
+                 }
+
+            }
+         }
+    }
 }

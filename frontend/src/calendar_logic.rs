@@ -1,7 +1,5 @@
 use chrono::{Datelike, Months, NaiveDate};
 
-
-
 /// Prüft Monat und gitbt den 1. Tag diesen Monats aus
 fn first_of_month(year: i32, month: u32) -> Result<NaiveDate, String> {
     NaiveDate::from_ymd_opt(year, month, 1)
@@ -10,7 +8,7 @@ fn first_of_month(year: i32, month: u32) -> Result<NaiveDate, String> {
 
 ///Monat prüfen und den nächsten Monat berechnen
 pub fn next_months(year: i32, month: u32) -> Result<(i32, u32), String> {
-   let next = first_of_month(year, month)?
+    let next = first_of_month(year, month)?
         .checked_add_months(Months::new(1))
         .ok_or("Date out of range")?;
     Ok((next.year(), next.month()))
@@ -29,17 +27,18 @@ pub fn days_in_month(year: i32, month: u32) -> Result<u32, String> {
 }
 /// Berechnet den ersten Wochentag des Monats
 pub fn first_weekday(year: i32, month: u32) -> Result<u32, String> {
-    Ok(first_of_month(year, month)?.weekday().num_days_from_monday()) // Methode. (von chrono) beginnt wie array mit 0 (Montag = 0, Dienstag = 1, ...)
+    Ok(first_of_month(year, month)?
+        .weekday()
+        .num_days_from_monday()) // Methode. (von chrono) beginnt wie array mit 0 (Montag = 0, Dienstag = 1, ...)
 }
 
 /// Generiert die Tage des Kalenders für einen bestimmten Monat und Jahr + leere Felder im Monatsanfang und -ende, um die Woche zu vervollständigen
 pub fn generate_calendar_days(year: i32, month: u32) -> Result<Vec<Option<u32>>, String> {
     let mut calendar_days = vec![None; first_weekday(year, month)? as usize];
-    calendar_days.extend((1..=days_in_month(year, month)?).map(Some)); 
+    calendar_days.extend((1..=days_in_month(year, month)?).map(Some));
 
     let full_weeks = calendar_days.len().div_ceil(7) * 7; // durch 7 teilen + aufrunden (Wochenzeilen) -> *7= Wochenfelder
     calendar_days.resize(full_weeks, None); // Wochenfelder mit leeren feldern auffüllen
 
     Ok(calendar_days)
 }
-

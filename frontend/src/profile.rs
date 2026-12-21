@@ -119,6 +119,7 @@ pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
                         class: "level-progress-bar",
                         div {
                             class: "level-progress-fill",
+                            // Fortschritt innerhalb des aktuellen Levels in Prozent (nicht insgesamt)
                             style: "width: {progress_percent}%;"
                         }
                     }

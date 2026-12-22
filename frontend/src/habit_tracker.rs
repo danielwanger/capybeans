@@ -10,6 +10,10 @@ const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 const DAYS: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; // DAYS als globales Array für den thead der Matrix
 const BEANS_PER_CHECK: usize = 3;
 
+const CAPYBARA_NORMAL: Asset = asset!("/assets/images/capybara_whole_body.png");
+const CAPYBARA_FAT: Asset = asset!("/assets/images/capybara_fat.png");
+const CAPYBARA_BALL: Asset = asset!("/assets/images/capybara_ball.png");
+
 // Habits
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 struct Habit {
@@ -66,6 +70,17 @@ struct SaveHabitEntryRequest {
     habit_id: i64,
     entry_date: NaiveDate,
     completed: bool,
+}
+
+fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
+    if possible > 0 && checks == possible {
+        (CAPYBARA_BALL, "Rundes Capybara")
+    } else if checks * 2 > possible {
+        // wenn Checks mehr als die Hälfte der Buttons ausmacht
+        (CAPYBARA_FAT, "Sattes Capybara")
+    } else {
+        (CAPYBARA_NORMAL, "Capybara")
+    }
 }
 
 // HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
@@ -194,6 +209,13 @@ pub fn HabitTracker() -> Element {
                 .sum::<usize>()
                 * BEANS_PER_CHECK;
 
+            // Anzahl der Haken
+            let checks = total / BEANS_PER_CHECK;
+            // Anzahl der möglichen Hakens
+            let possible = habits.len() * 7;
+            // Tupel für jeweiliges Capybara-Bild
+            let (capy_location, capy_text) = capybara_size(checks, possible);
+
             // Matrix
             rsx! {
             table {
@@ -277,7 +299,13 @@ pub fn HabitTracker() -> Element {
                     class: "total",
                     span { "Deine Bohnen diese Woche:"}
                     strong { "{total}" }
+                    img {
+                        class: "capybara-habit-tracker",
+                        src: "{capy_location}",
+                        alt: "{capy_text}"
+                    }
                 }
+
 
             }
         }

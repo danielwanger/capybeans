@@ -1282,6 +1282,7 @@ dependencies = [
  "dioxus-free-icons",
  "reqwest",
  "serde",
+ "uuid",
 ]
 
 [[package]]

@@ -10,6 +10,7 @@ serde = {version = "1", features = ["derive"]}
 chrono = {version = "0.4.45", features = ["serde"]}
 uuid = { version = "1.29.3", features = ["serde"] }
 dioxus-icons = "0.1.0"
+dioxus-free-icons = { version = "0.10", features = ["lucide"] }
 
 [features]
 default = ["web"]

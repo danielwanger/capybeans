@@ -1,3 +1,5 @@
+use crate::db::profiles::add_beans_to_profile;
+use crate::rewards;
 use chrono::{DateTime, Utc, naive};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -36,7 +38,29 @@ pub async fn save_habit_entry(
     entry_date: naive::NaiveDate,
     completed: bool,
 ) -> Result<HabitEntry, sqlx::Error> {
-    sqlx::query_as::<_, HabitEntry>(
+    let mut tx = pool.begin().await?;
+    // Datensatz sperren für Transaktion
+    sqlx::query(
+        "SELECT id
+        FROM public.habits
+        WHERE id = $1 AND user_id = $2
+        FOR UPDATE",
+    )
+    .bind(habit_id)
+    .bind(user_id)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    let previous_completed = get_completion_status(&mut tx, habit_id, entry_date, user_id).await?;
+
+    let should_award_beans = completed && previous_completed != Some(true);
+
+    if should_award_beans {
+        let beans = rewards::beans_for_completed_habit();
+        add_beans_to_profile(&mut tx, user_id, beans).await?;
+    }
+
+    let saved_entry = sqlx::query_as::<_, HabitEntry>(
         "INSERT INTO public.habits_entries
             (user_id, habit_id, entry_date, completed)
          VALUES ($1, $2, $3, $4)
@@ -50,6 +74,31 @@ pub async fn save_habit_entry(
     .bind(entry_date)
     .bind(completed)
     //Nur ein Datensatz speichern/aktualisieren
-    .fetch_one(pool)
-    .await
+    .fetch_one(&mut *tx)
+    .await?;
+
+    tx.commit().await?;
+
+    Ok(saved_entry)
+}
+
+async fn get_completion_status(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    habit_id: i64,
+    entry_date: naive::NaiveDate,
+    user_id: Uuid,
+) -> Result<Option<bool>, sqlx::Error> {
+    let completed = sqlx::query_scalar::<_, bool>(
+        "SELECT completed
+        FROM public.habits_entries
+        WHERE habit_id = $1 AND entry_date = $2 AND user_id = $3
+        FOR UPDATE",
+    )
+    .bind(habit_id)
+    .bind(entry_date)
+    .bind(user_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+
+    Ok(completed)
 }

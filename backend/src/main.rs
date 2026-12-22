@@ -1,5 +1,6 @@
 mod authorization;
 mod db;
+mod rewards;
 mod route;
 
 use authorization::AuthConfig;

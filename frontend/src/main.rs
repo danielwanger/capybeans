@@ -1,8 +1,8 @@
 mod calendar_logic;
 mod calendars;
 mod habit_tracker;
-mod profile;
 mod pop_up_module;
+mod profile;
 
 //  Autor: Luise
 use crate::calendars::Calendar;

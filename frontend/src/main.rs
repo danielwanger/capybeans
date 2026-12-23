@@ -1,11 +1,13 @@
 mod calendar_logic;
 mod calendars;
 mod habit_tracker;
+mod pop_up_module;
 mod profile;
 
 //  Autor: Luise
 use crate::calendars::Calendar;
 use dioxus::prelude::*;
+use dioxus_icons::lucide::ListChecks;
 use habit_tracker::HabitTracker;
 use profile::Profile;
 
@@ -62,7 +64,8 @@ pub fn App() -> Element {
                 onclick: move |_| {
                     app_state.set(AppState :: HabitTracker);
                 },
-                "Habit Tracker"
+                ListChecks { size: 18 }
+                span { "Habit Tracker" }
             }
 
             button {

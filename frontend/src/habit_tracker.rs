@@ -1,6 +1,7 @@
 // Datelike ist ein Trait (liefert Methoden wie year(), month(), day(), weekday() für jeden Typ, der es implementiert)
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ArrowLeft, ArrowRight, Check, Plus, X};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
@@ -9,6 +10,10 @@ const API_URL_ENTRY: &str = "http://127.0.0.1:3000/api/habits_entries";
 const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 const DAYS: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; // DAYS als globales Array für den thead der Matrix
 const BEANS_PER_CHECK: usize = 3;
+
+const CAPYBARA_NORMAL: Asset = asset!("/assets/images/capybara_whole_body.png");
+const CAPYBARA_FAT: Asset = asset!("/assets/images/capybara_fat.png");
+const CAPYBARA_BALL: Asset = asset!("/assets/images/capybara_ball.png");
 
 // Habits
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -66,6 +71,17 @@ struct SaveHabitEntryRequest {
     habit_id: i64,
     entry_date: NaiveDate,
     completed: bool,
+}
+
+fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
+    if possible > 0 && checks == possible {
+        (CAPYBARA_BALL, "Rundes Capybara")
+    } else if checks * 2 > possible {
+        // wenn Checks mehr als die Hälfte der Buttons ausmacht
+        (CAPYBARA_FAT, "Sattes Capybara")
+    } else {
+        (CAPYBARA_NORMAL, "Capybara")
+    }
 }
 
 // HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
@@ -229,6 +245,13 @@ pub fn HabitTracker() -> Element {
                 .sum::<usize>()
                 * BEANS_PER_CHECK;
 
+            // Anzahl der Haken
+            let checks = total / BEANS_PER_CHECK;
+            // Anzahl der möglichen Hakens
+            let possible = habits.len() * 7;
+            // Tupel für jeweiliges Capybara-Bild
+            let (capy_location, capy_text) = capybara_size(checks, possible);
+
             // Matrix
             rsx! {
             table {
@@ -278,7 +301,7 @@ pub fn HabitTracker() -> Element {
                                                             toggle_entry(id, date, true, overrides, saving, error); // overrides, saving und error werden als Copy-Wert weitergereicht
                                                         }
                                                     },
-                                                    if on { "✓" }
+                                                    if on { Check { size: 16 } }
                                                 }
                                             }
                                         }
@@ -296,7 +319,13 @@ pub fn HabitTracker() -> Element {
                     class: "total",
                     span { "Deine Bohnen diese Woche:"}
                     strong { "{total}" }
+                    img {
+                        class: "capybara-habit-tracker",
+                        src: "{capy_location}",
+                        alt: "{capy_text}"
+                    }
                 }
+
 
             }
         }
@@ -327,15 +356,16 @@ pub fn HabitTracker() -> Element {
                         save_error.set(None);
                         show_pop.set(true);
                     },
-                    "+ Add a Habit"
+                    Plus { size: 16 }
+                    span { "Add a Habit" }
                 }
             }
 
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
-                button { onclick: move |_| week_offset -= 1, "←" }
+                button { onclick: move |_| week_offset -= 1, ArrowLeft { size: 18 } }
                 span {"{monday.format(\"%d.%m.%Y\")} - {sunday.format(\"%d.%m.%Y\")}"}
-                button { onclick: move |_| week_offset += 1, "→" }
+                button { onclick: move |_| week_offset += 1, ArrowRight { size: 18 } }
             }
 
             if let Some(e) = error() {
@@ -414,7 +444,7 @@ pub fn HabitTracker() -> Element {
                                     show_pop.set(false);
                                     save_error.set(None);
                                 },
-                                "×"
+                                X { size: 18 }
                             }
                         }
 

@@ -1300,8 +1300,8 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "dioxus",
- "dioxus-icons",
  "dioxus-free-icons",
+ "dioxus-icons",
  "reqwest",
  "serde",
  "uuid",

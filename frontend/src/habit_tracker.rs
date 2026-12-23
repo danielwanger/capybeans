@@ -1,4 +1,5 @@
 // Datelike ist ein Trait (liefert Methoden wie year(), month(), day(), weekday() für jeden Typ, der es implementiert)
+use crate::auth::AuthSession;
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{ArrowLeft, ArrowRight, Check, Plus, X};
@@ -7,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
 const API_URL_ENTRY: &str = "http://127.0.0.1:3000/api/habits_entries";
-const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
+// const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 const DAYS: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; // DAYS als globales Array für den thead der Matrix
 const BEANS_PER_CHECK: usize = 3;
 
@@ -26,21 +27,26 @@ struct Habit {
 }
 #[derive(Debug, Serialize)]
 struct CreateHabitRequest {
-    user_id: String,
+    // user_id: String,
     name: String,
     description: Option<String>,
 }
 
 // Create one habit for the configured user.
-async fn create_habit(name: String, description: Option<String>) -> Result<Habit, String> {
+async fn create_habit(
+    access_token: String,
+    name: String,
+    description: Option<String>,
+) -> Result<Habit, String> {
     let payload = CreateHabitRequest {
-        user_id: USER_ID.to_string(),
+        //user_id: USER_ID.to_string(),
         name,
         description,
     };
 
     let response = reqwest::Client::new()
         .post(API_URL)
+        .bearer_auth(access_token)
         .json(&payload)
         .send()
         .await
@@ -67,7 +73,7 @@ struct HabitEntry {
 // Format der Anfrage
 #[derive(Debug, Serialize)]
 struct SaveHabitEntryRequest {
-    user_id: String,
+    //user_id: String,
     habit_id: i64,
     entry_date: NaiveDate,
     completed: bool,
@@ -85,11 +91,17 @@ fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
 }
 
 // HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
-async fn save_entry(habit_id: i64, date: NaiveDate, completed: bool) -> Result<(), String> {
+async fn save_entry(
+    access_token: String,
+    habit_id: i64,
+    date: NaiveDate,
+    completed: bool,
+) -> Result<(), String> {
     reqwest::Client::new()
         .post(API_URL_ENTRY)
+        .bearer_auth(access_token)
         .json(&SaveHabitEntryRequest {
-            user_id: USER_ID.to_string(),
+            //user_id: USER_ID.to_string(),
             habit_id,
             entry_date: date,
             completed,
@@ -104,6 +116,9 @@ async fn save_entry(habit_id: i64, date: NaiveDate, completed: bool) -> Result<(
 
 #[component]
 pub fn HabitTracker() -> Element {
+    let session = use_context::<Signal<Option<AuthSession>>>();
+    let access_token = session().map(|auth| auth.access_token);
+
     // Komponente als Abonnent der Signale => automatische Aktualisierung der UI bei Änderung der Signale
     // use_signal ist ein Hook, der die Komponente bei veränderten Wert neu rendert
     let mut show_pop = use_signal(|| false);
@@ -130,8 +145,14 @@ pub fn HabitTracker() -> Element {
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
     let habits = use_resource(move || {
         let _ = refresh_habits(); // reines Abonnieren, Wert wird verworfen
+        let token = session().map(|auth| auth.access_token);
         async move {
-            let response = reqwest::get(format!("{API_URL}?user_id={USER_ID}"))
+            //let response = reqwest::get(format!("{API_URL}?user_id={USER_ID}"))
+            let token = token.ok_or_else(|| "Please log in again.".to_string())?;
+            let response = reqwest::Client::new()
+                .get(API_URL)
+                .bearer_auth(token)
+                .send()
                 .await
                 .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
 
@@ -152,17 +173,26 @@ pub fn HabitTracker() -> Element {
     });
 
     // GET Request, JSON wird in Vec<HabitEntry> umgewandelt
-    let entries = use_resource(|| async {
-        let response = reqwest::get(format!("{API_URL_ENTRY}?user_id={USER_ID}"))
-            .await
-            .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
-            .error_for_status()
-            .map_err(|e| format!("Serverfehler: {e}"))?;
+    //let entries = use_resource(|| async {
+    //let response = reqwest::get(format!("{API_URL_ENTRY}?user_id={USER_ID}"))
+    let entries = use_resource(move || {
+        let token = session().map(|auth| auth.access_token);
+        async move {
+            let token = token.ok_or_else(|| "Please log in again.".to_string())?;
+            let response = reqwest::Client::new()
+                .get(API_URL_ENTRY)
+                .bearer_auth(token)
+                .send()
+                .await
+                .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
+                .error_for_status()
+                .map_err(|e| format!("Serverfehler: {e}"))?;
 
-        response
-            .json::<Vec<HabitEntry>>()
-            .await
-            .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))
+            response
+                .json::<Vec<HabitEntry>>()
+                .await
+                .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))
+        }
     });
 
     // Map mit Schlüssel (habit_id, date) und Wert true/false für direkten Zugriff
@@ -255,6 +285,7 @@ pub fn HabitTracker() -> Element {
                                         let on = is_done(id, date);
                                         let new_val = !on;
                                         let busy = saving.read().contains(&(id, date)); // true, wenn Zelle gerade speichert
+                                        let token_for_save = access_token.clone();
                                         rsx! {
                                             td { key: "{date}",
                                                 button {
@@ -267,8 +298,14 @@ pub fn HabitTracker() -> Element {
                                                         error.set(None);
                                                         saving.write().insert((id, date)); // Button wird gesperrt
                                                         let prev_val = overrides.write().insert((id, date), new_val);
+                                                        let token = token_for_save.clone();
                                                         spawn(async move { // Aufgabe im Hintergrund
-                                                            if let Err(e) = save_entry(id, date, new_val).await {
+                                                            let Some(token) = token else {
+                                                                error.set(Some("Please log in again.".to_string()));
+                                                                saving.write().remove(&(id, date));
+                                                                return;
+                                                            };
+                                                            if let Err(e) = save_entry(token, id, date, new_val).await {
                                                                 match prev_val {
                                                                     Some(old_val) => {
                                                                         overrides.write().insert((id, date), old_val);
@@ -450,9 +487,15 @@ pub fn HabitTracker() -> Element {
 
                                         is_saving.set(true);
                                         save_error.set(None);
+                                        let token = access_token.clone();
 
                                         spawn(async move {
-                                            match create_habit(name, description).await {
+                                            //match create_habit(name, description).await {
+                        let result = match token {
+                                                Some(token) => create_habit(token, name, description).await,
+                                                None => Err("Please log in again.".to_string()),
+                                            };
+                                            match result {
                                                 Ok(_created_habit) => {
                                                     habit_name.set(String::new());
                                                     habit_description.set(String::new());

@@ -482,7 +482,7 @@ button:disabled {
     .habit-heading {
         align-items: flex-start;
     }
-    
+
     .cell {
         width: 30px;
         height: 30px;
@@ -608,9 +608,9 @@ button:disabled {
     gap: 10px;
     margin-top: 12px;
 }
- 
+
  /* Kalendar*/
- 
+
  .calendar {
     display: flex;
     flex-direction: column;
@@ -672,7 +672,7 @@ button:disabled {
     padding: 6px 4px;
     box-sizing: border-box;
     gap: 2px;
-    border: 1px solid transparent; 
+    border: 1px solid transparent;
     border-radius: 10px;
     cursor: pointer;
  }
@@ -684,14 +684,14 @@ button:disabled {
  .calendar-day.empty {
     cursor: default;
  }
-    
+
  .calendar-day.today {
    border-color: #287A46;
     font-weight: 700;
  }
 
-    
-    
+
+
  .cell {
     width: 30px;
     height: 30px;
@@ -814,3 +814,45 @@ button:disabled {
     background-color: #9fd83d;
     outline: 2px solid #a3b18a;
 }
+
+
+
+ /* Authentication container screen */
+.auth-container {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.auth-card {
+    width: min(100%, 420px);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 34px;
+    background: #fffdf9;
+    border: 1px solid #e8e2d7;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(52, 78, 65, .10);
+}
+.auth-card h1, .auth-card h2, .auth-card > p { text-align: center; }
+.auth-card h1 { margin: 0 0 8px; }
+.auth-card h2 { margin: 0; }
+.auth-card > p { margin: 0 0 12px; }
+.auth-card label { font-weight: 600; color: #344e41; }
+.auth-card input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5ddcf;
+    border-radius: 9px;
+    font: inherit;
+}
+.auth-card input:focus { outline: 2px solid #a3b18a; outline-offset: 1px; }
+.auth-submit { width: 100%; margin-top: 10px; padding: 13px; }
+.auth-toggle { background: transparent; border: 0; color: #588157; cursor: pointer; }
+.auth-error, .auth-success { padding: 10px 12px; border-radius: 8px; }
+.auth-error { background: #fff0ed; color: #a33b30; }
+.auth-success { background: #e7f3e8; color: #344e41; }
+.logout-button { margin-left: auto; }

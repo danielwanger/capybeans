@@ -36,7 +36,7 @@ pub async fn require_auth(
         .headers()
         .get(AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("EncryptedInfo "))
+        .and_then(|value| value.strip_prefix("Bearer "))
         .filter(|value| !value.trim().is_empty())
     {
         Some(token) => token.to_owned(),

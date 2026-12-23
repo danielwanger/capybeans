@@ -3,6 +3,7 @@ mod calendars;
 mod habit_tracker;
 mod pop_up_module;
 mod profile;
+mod profile_logic;
 
 //  Autor: Luise
 use crate::calendars::Calendar;
@@ -35,6 +36,7 @@ fn main() {
 pub fn App() -> Element {
     // Autor: Divjot
     let mut app_state = use_signal(|| AppState::Dashboard);
+    let show_level_up = use_signal(|| false);
 
     // Autor: Luise
     rsx! {
@@ -111,7 +113,7 @@ pub fn App() -> Element {
 
                 // Autor: Luise
                 AppState :: HabitTracker => rsx! {
-                    HabitTracker {}
+                    HabitTracker { show_level_up }
                 },
 
                 AppState :: Settings => rsx! {
@@ -129,7 +131,7 @@ pub fn App() -> Element {
                 },
 
                 AppState :: Profile => rsx! {
-                    Profile {}
+                    Profile { show_level_up }
                 }
             }
         }

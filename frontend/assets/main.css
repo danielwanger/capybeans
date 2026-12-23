@@ -123,8 +123,133 @@ p {
 
 .profile-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 20px;
+}
+
+.level-progress {
+    width: 100%;
+    max-width: none;
+    flex-basis: 100%;
+    border-top: 1px solid #e8e2d7;
+    padding-top: 16px;
+}
+
+.level-progress-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.level-progress-container .level-progress {
+    flex: 1;
+}
+
+.level-up-animation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: level-up-appear 3s ease-in-out forwards;
+}
+
+.level-up-animation img {
+    width: 110px;
+    height: auto;
+}
+
+.level-progress-bar {
+    width: 100%;
+    height: 12px;
+    background-color: #DDF3E4;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.level-progress-fill {
+    height: 100%;
+    background-color: #588157;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.level-progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px; /* Abstand zum Balken */
+    font-size: 0.9rem;
+}
+
+.level-progress-info span:first-child {
+    font-size: 1.05rem;
+    font-weight: bold;
+}
+
+.level-progress-info span:last-child {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #588157;
+}
+
+.level-progress-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.level-progress-footer div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.level-progress-footer div:last-child {
+    text-align: right;
+}
+
+.level-progress-footer span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #344e41;
+}
+
+.level-progress-footer small {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.profile-header-info {
+    flex: 1;
+}
+
+.profile-name-level {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    position: relative;
+}
+
+.profile-name-level h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #344e41;
+}
+
+.level-badge {
+    background-color: #DDF3E4;
+    color: #287A46;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.member-since {
+    margin-top: 6px;
+    color: #777;
+    font-size: 0.85rem;
 }
 
 .profile-stats {
@@ -166,6 +291,58 @@ p {
     font-weight: bold;
     background-color: #DDF3E4;
     color: #287A46;
+}
+
+.profile-name-level {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    position: relative;
+}
+
+.level-progress-bar-container {
+    position: relative;
+    width: 100%;
+}
+
+.level-up-animation {
+    position: absolute;
+    right: 300px;
+    top: 57%;
+    transform: translate(50%, -50%);
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    animation: level-up-appear 3s ease-in-out forwards;
+}
+
+.level-up-animation img {
+    width: 140px;
+    height: auto;
+}
+
+@keyframes level-up-appear {
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    20% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    80% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
 }
 
 /* Habit tracker */
@@ -608,7 +785,7 @@ button:disabled {
     gap: 10px;
     margin-top: 12px;
 }
- 
+
  /* Kalendar*/
  
  .calendar {
@@ -813,4 +990,4 @@ button:disabled {
     border-color: #588157;
     background-color: #9fd83d;
     outline: 2px solid #a3b18a;
-}
+ }

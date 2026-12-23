@@ -84,8 +84,18 @@ fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
     }
 }
 
+// Format der Antwort
+#[derive(Debug, Deserialize)]
+struct SaveHabitEntryResponse {
+    leveled_up: bool,
+}
+
 // HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
-async fn save_entry(habit_id: i64, date: NaiveDate, completed: bool) -> Result<(), String> {
+async fn save_entry(
+    habit_id: i64,
+    date: NaiveDate,
+    completed: bool,
+) -> Result<SaveHabitEntryResponse, String> {
     reqwest::Client::new()
         .post(API_URL_ENTRY)
         .json(&SaveHabitEntryRequest {
@@ -98,8 +108,10 @@ async fn save_entry(habit_id: i64, date: NaiveDate, completed: bool) -> Result<(
         .await
         .map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?
         .error_for_status()
-        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?;
-    Ok(())
+        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?
+        .json::<SaveHabitEntryResponse>()
+        .await
+        .map_err(|e| format!("Antwort konnte nicht gelesen werden: {e}"))
 }
 
 // Logik der Haken in eine Funktion ausgelagert
@@ -110,6 +122,7 @@ fn toggle_entry(
     mut overrides: Signal<HashMap<(i64, NaiveDate), bool>>,
     mut saving: Signal<HashSet<(i64, NaiveDate)>>,
     mut error: Signal<Option<String>>,
+    mut show_level_up: Signal<bool>,
 ) {
     if saving.read().contains(&(id, date)) {
         // nochmaliges Prüfen
@@ -120,23 +133,30 @@ fn toggle_entry(
     let prev_val = overrides.write().insert((id, date), new_val); // alter Wert
     spawn(async move {
         // Aufgabe im Hintergrund
-        if let Err(e) = save_entry(id, date, new_val).await {
-            match prev_val {
-                Some(old_val) => {
-                    overrides.write().insert((id, date), old_val);
-                }
-                None => {
-                    overrides.write().remove(&(id, date));
+        match save_entry(id, date, new_val).await {
+            Ok(response) => {
+                if response.leveled_up {
+                    show_level_up.set(true);
                 }
             }
-            error.set(Some(e));
+            Err(e) => {
+                match prev_val {
+                    Some(old_val) => {
+                        overrides.write().insert((id, date), old_val);
+                    }
+                    None => {
+                        overrides.write().remove(&(id, date));
+                    }
+                }
+                error.set(Some(e));
+            }
         }
         saving.write().remove(&(id, date)); // Button wird entsperrt
     });
 }
 
 #[component]
-pub fn HabitTracker() -> Element {
+pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     // Komponente als Abonnent der Signale => automatische Aktualisierung der UI bei Änderung der Signale
     // use_signal ist ein Hook, der die Komponente bei veränderten Wert neu rendert
     let mut show_pop = use_signal(|| false);
@@ -298,7 +318,7 @@ pub fn HabitTracker() -> Element {
                                                         if on {
                                                             confirm_uncheck.set(Some((id, date)));
                                                         } else {
-                                                            toggle_entry(id, date, true, overrides, saving, error); // overrides, saving und error werden als Copy-Wert weitergereicht
+                                                            toggle_entry(id, date, true, overrides, saving, error, show_level_up); // overrides, saving und error werden als Copy-Wert weitergereicht
                                                         }
                                                     },
                                                     if on { Check { size: 16 } }
@@ -410,7 +430,7 @@ pub fn HabitTracker() -> Element {
                                 class: "primary-button",
                                 onclick: move |_| {
                                     confirm_uncheck.set(None);
-                                    toggle_entry(id, date, false, overrides, saving, error);
+                                    toggle_entry(id, date, false, overrides, saving, error, show_level_up);
                                 },
                                 "Ja, entfernen."
                             }

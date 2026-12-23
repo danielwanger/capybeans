@@ -48,15 +48,19 @@ async fn get_profile_beans(
     Ok(current_beans)
 }
 
-// fügt erworbene Bohnen zu Profildaten hinzu
+// Aktualisiert Bean- und Level-Stand
 pub async fn add_beans_to_profile(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     user_id: Uuid,
-    earned_beans: i32,
-) -> Result<(), sqlx::Error> {
+    bean_change: i32,
+) -> Result<bool, sqlx::Error> {
     let current_beans = get_profile_beans(tx, user_id).await?;
-    let new_beans = rewards::add_beans(current_beans, earned_beans);
+    let current_level = rewards::calculate_level(current_beans);
+
+    let new_beans = rewards::add_beans(current_beans, bean_change);
     let new_level = rewards::calculate_level(new_beans);
+
+    let leveled_up = new_level > current_level;
 
     sqlx::query(
         "UPDATE public.profiles
@@ -69,5 +73,5 @@ pub async fn add_beans_to_profile(
     .execute(&mut **tx)
     .await?;
 
-    Ok(())
+    Ok(leveled_up)
 }

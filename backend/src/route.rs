@@ -24,9 +24,16 @@ struct RequestHabitEntry {
     completed: bool,
 }
 
+#[derive(Deserialize)]
+struct RequestNewHabit {
+    user_id: Uuid,
+    name: String,
+    description: Option<String>,
+}
+
 pub fn create_routes(pool: PgPool) -> Router {
     Router::new()
-        .route("/api/habits", get(get_habits))
+        .route("/api/habits", get(get_habits).post(new_habit))
         .route("/api/events", get(get_events))
         //.route("/api/habits_entries", get(get_habits_entries))
         .route(
@@ -46,6 +53,24 @@ async fn get_habits(
         .map(Json)
         .map_err(|e| {
             eprintln!("list_habits fehlgeschlagen: {e}");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })
+}
+
+async fn new_habit(
+    State(pool): State<PgPool>,
+    Json(data): Json<RequestNewHabit>,
+) -> Result<Json<habits::Habit>, StatusCode> {
+    // Name vorher behandeln, Description ist ja optional
+    let name = data.name.trim().to_string();
+    if name.is_empty() {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    habits::create_habit(&pool, data.user_id, name, data.description)
+        .await
+        .map(Json)
+        .map_err(|e| {
+            eprintln!("create_habit fehlgeschlagen: {e}");
             StatusCode::INTERNAL_SERVER_ERROR
         })
 }

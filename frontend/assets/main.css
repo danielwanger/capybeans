@@ -22,11 +22,20 @@ h1 {
     padding: 0;
 }
 
+/* Capybara-Bilder */
 .capybara {
     width: 70px;
     height: 70px;
     border-radius: 100%;
     object-fit: cover;
+}
+
+.capybara-habit-tracker {
+    height: 80px;
+    width: 90px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin: 0;
 }
 
 /* Navigation */
@@ -48,6 +57,10 @@ button {
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     transition: background-color 0.18s ease, color 0.18s ease,
                 border-color 0.18s ease, transform 0.18s ease;
 }
@@ -367,6 +380,14 @@ p {
     color: #ffffff;
 }
 
+button span {
+    line-height: 1;
+}
+
+.primary-button svg {
+    transform: translateY(1px);
+}
+
 .habit-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -595,10 +616,9 @@ button:disabled {
 
 .total {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
     margin-top: 12px;
-
 }
 
 .total strong {

@@ -1,6 +1,7 @@
 // Datelike ist ein Trait (liefert Methoden wie year(), month(), day(), weekday() für jeden Typ, der es implementiert)
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ArrowLeft, ArrowRight, Check, Plus, X};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
@@ -9,6 +10,10 @@ const API_URL_ENTRY: &str = "http://127.0.0.1:3000/api/habits_entries";
 const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 const DAYS: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; // DAYS als globales Array für den thead der Matrix
 const BEANS_PER_CHECK: usize = 3;
+
+const CAPYBARA_NORMAL: Asset = asset!("/assets/images/capybara_whole_body.png");
+const CAPYBARA_FAT: Asset = asset!("/assets/images/capybara_fat.png");
+const CAPYBARA_BALL: Asset = asset!("/assets/images/capybara_ball.png");
 
 // Habits
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -68,6 +73,17 @@ struct SaveHabitEntryRequest {
     completed: bool,
 }
 
+fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
+    if possible > 0 && checks == possible {
+        (CAPYBARA_BALL, "Rundes Capybara")
+    } else if checks * 2 > possible {
+        // wenn Checks mehr als die Hälfte der Buttons ausmacht
+        (CAPYBARA_FAT, "Sattes Capybara")
+    } else {
+        (CAPYBARA_NORMAL, "Capybara")
+    }
+}
+
 // Format der Antwort
 #[derive(Debug, Deserialize)]
 struct SaveHabitEntryResponse {
@@ -98,6 +114,47 @@ async fn save_entry(
         .map_err(|e| format!("Antwort konnte nicht gelesen werden: {e}"))
 }
 
+// Logik der Haken in eine Funktion ausgelagert
+fn toggle_entry(
+    id: i64,
+    date: NaiveDate,
+    new_val: bool,
+    mut overrides: Signal<HashMap<(i64, NaiveDate), bool>>,
+    mut saving: Signal<HashSet<(i64, NaiveDate)>>,
+    mut error: Signal<Option<String>>,
+    mut show_level_up: Signal<bool>,
+) {
+    if saving.read().contains(&(id, date)) {
+        // nochmaliges Prüfen
+        return;
+    }
+    error.set(None);
+    saving.write().insert((id, date)); // Button wird gesperrt
+    let prev_val = overrides.write().insert((id, date), new_val); // alter Wert
+    spawn(async move {
+        // Aufgabe im Hintergrund
+        match save_entry(id, date, new_val).await {
+            Ok(response) => {
+                if response.leveled_up {
+                    show_level_up.set(true);
+                }
+            }
+            Err(e) => {
+                match prev_val {
+                    Some(old_val) => {
+                        overrides.write().insert((id, date), old_val);
+                    }
+                    None => {
+                        overrides.write().remove(&(id, date));
+                    }
+                }
+                error.set(Some(e));
+            }
+        }
+        saving.write().remove(&(id, date)); // Button wird entsperrt
+    });
+}
+
 #[component]
 pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     // Komponente als Abonnent der Signale => automatische Aktualisierung der UI bei Änderung der Signale
@@ -111,10 +168,12 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
 
     let mut week_offset = use_signal(|| 0i64);
     // lokale Map mit Schlüssel (habit_id, date) und Wert true/false
-    let mut overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);
+    let overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);
     // Zellen (habit_id, date), die gerade gespeichert werden und gesperrt sind (Schlüssel wie bei overrides)
-    let mut saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
-    let mut error = use_signal(|| None::<String>);
+    let saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
+    let error = use_signal(|| None::<String>);
+    // Zelle (habit_id, date), deren Haken entfernt werden soll
+    let mut confirm_uncheck = use_signal(|| None::<(i64, NaiveDate)>);
 
     // Montag, Sonntag
     let today = Local::now().date_naive(); // nur noch aktuelles Datum ohne Uhrzeit und Zeitzone
@@ -206,6 +265,13 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                 .sum::<usize>()
                 * BEANS_PER_CHECK;
 
+            // Anzahl der Haken
+            let checks = total / BEANS_PER_CHECK;
+            // Anzahl der möglichen Hakens
+            let possible = habits.len() * 7;
+            // Tupel für jeweiliges Capybara-Bild
+            let (capy_location, capy_text) = capybara_size(checks, possible);
+
             // Matrix
             rsx! {
             table {
@@ -242,7 +308,6 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                         let id = habit.id;
                                         let date = *d;
                                         let on = is_done(id, date);
-                                        let new_val = !on;
                                         let busy = saving.read().contains(&(id, date)); // true, wenn Zelle gerade speichert
                                         rsx! {
                                             td { key: "{date}",
@@ -250,35 +315,13 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                                     class: if on { "cell on" } else { "cell" },
                                                     disabled: busy || !entries_ready,
                                                     onclick: move |_| {
-                                                        if saving.read().contains(&(id, date)) { // nochmaliges Prüfen
-                                                            return;
+                                                        if on {
+                                                            confirm_uncheck.set(Some((id, date)));
+                                                        } else {
+                                                            toggle_entry(id, date, true, overrides, saving, error, show_level_up); // overrides, saving und error werden als Copy-Wert weitergereicht
                                                         }
-                                                        error.set(None);
-                                                        saving.write().insert((id, date)); // Button wird gesperrt
-                                                        let prev_val = overrides.write().insert((id, date), new_val);
-                                                        spawn(async move { // Aufgabe im Hintergrund
-                                                            match save_entry(id, date, new_val).await {
-                                                                Ok(response) => {
-                                                                    if response.leveled_up {
-                                                                        show_level_up.set(true);
-                                                                    }
-                                                                }
-                                                                Err(e) => {
-                                                                    match prev_val {
-                                                                        Some(old_val) => {
-                                                                            overrides.write().insert((id, date), old_val);
-                                                                        }
-                                                                        None => {
-                                                                            overrides.write().remove(&(id,date));
-                                                                        }
-                                                                    }
-                                                                    error.set(Some(e));
-                                                                }
-                                                            }
-                                                            saving.write().remove(&(id, date)); // Button wird entsperrt
-                                                        });
                                                     },
-                                                    if on { "✓" }
+                                                    if on { Check { size: 16 } }
                                                 }
                                             }
                                         }
@@ -296,7 +339,13 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                     class: "total",
                     span { "Deine Bohnen diese Woche:"}
                     strong { "{total}" }
+                    img {
+                        class: "capybara-habit-tracker",
+                        src: "{capy_location}",
+                        alt: "{capy_text}"
+                    }
                 }
+
 
             }
         }
@@ -327,15 +376,16 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                         save_error.set(None);
                         show_pop.set(true);
                     },
-                    "+ Add a Habit"
+                    Plus { size: 16 }
+                    span { "Add a Habit" }
                 }
             }
 
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
-                button { onclick: move |_| week_offset -= 1, "←" }
-                span {"{monday.format(\"%d.%m.\")} - {sunday.format(\"%d.%m.\")}"}
-                button { onclick: move |_| week_offset += 1, "→" }
+                button { onclick: move |_| week_offset -= 1, ArrowLeft { size: 18 } }
+                span {"{monday.format(\"%d.%m.%Y\")} - {sunday.format(\"%d.%m.%Y\")}"}
+                button { onclick: move |_| week_offset += 1, ArrowRight { size: 18 } }
             }
 
             if let Some(e) = error() {
@@ -347,6 +397,47 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
             }
 
             {habit_list}
+
+            if let Some((id, date)) = confirm_uncheck() {
+                // nutzt schon vorhandene Klassen
+                div {
+                    class: "pop-backdrop",
+                    div {
+                        class: "habit-pop",
+                        // für Barrierefreiheit
+                        role: "dialog",
+                        aria_modal: "true",
+                        aria_label: "Haken entfernen",
+
+                        div {
+                            class: "pop-heading",
+                            div {
+                                h2 { "Haken entfernen?" }
+                                p { "Soll der EIntrag vom {date.format(\"%d.%m.%Y\")} wirklich auf \"nicht erledigt\" gesetzt werden?" }
+                            }
+                        }
+
+                        div {
+                            class: "pop-actions",
+                            button {
+                                r#type: "button",
+                                class: "secondary-button",
+                                onclick: move |_| confirm_uncheck.set(None),
+                                "Abbrechen"
+                            }
+                            button {
+                                r#type: "button",
+                                class: "primary-button",
+                                onclick: move |_| {
+                                    confirm_uncheck.set(None);
+                                    toggle_entry(id, date, false, overrides, saving, error, show_level_up);
+                                },
+                                "Ja, entfernen."
+                            }
+                        }
+                    }
+                }
+            }
 
             if show_pop() {
                 div {
@@ -373,7 +464,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                     show_pop.set(false);
                                     save_error.set(None);
                                 },
-                                "×"
+                                X { size: 18 }
                             }
                         }
 

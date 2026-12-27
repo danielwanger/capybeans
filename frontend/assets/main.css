@@ -134,6 +134,7 @@ p {
     flex-basis: 100%;
     border-top: 1px solid #e8e2d7;
     padding-top: 16px;
+    position: relative;
 }
 
 .level-progress-container {
@@ -144,19 +145,6 @@ p {
 
 .level-progress-container .level-progress {
     flex: 1;
-}
-
-.level-up-animation {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    animation: level-up-appear 3s ease-in-out forwards;
-}
-
-.level-up-animation img {
-    width: 110px;
-    height: auto;
 }
 
 .level-progress-bar {
@@ -308,9 +296,8 @@ p {
 
 .level-up-animation {
     position: absolute;
-    right: 300px;
-    top: 57%;
-    transform: translate(50%, -50%);
+    left: calc(50% - 5px);
+    top: 76px;
     z-index: 2;
 
     display: flex;
@@ -326,22 +313,22 @@ p {
 @keyframes level-up-appear {
     0% {
         opacity: 0;
-        transform: scale(0.5);
+        transform: translate(-50%, -50%) scale(0.5);
     }
 
     20% {
         opacity: 1;
-        transform: scale(1.1);
+        transform: translate(-50%, -50%) scale(1.1);
     }
 
     80% {
         opacity: 1;
-        transform: scale(1);
+        transform: translate(-50%, -50%) scale(1);
     }
 
     100% {
         opacity: 0;
-        transform: scale(0.8);
+        transform: translate(-50%, -50%) scale(0.8);
     }
 }
 

@@ -18,7 +18,7 @@ struct ProfileData {
     display_name: Option<String>,
     email: Option<String>,
     timezone: String,
-    beans: i32, // Platzhalter bis Belohnungssystem implementiert wird
+    beans: i32,
     level: i32,
     birth_date: Option<NaiveDate>,
     created_at: DateTime<Utc>,
@@ -122,11 +122,9 @@ pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
         .birth_date
         .map(|d| d.format("%d.%m.%Y").to_string())
         .unwrap_or_else(|| "-".to_string());
-    let age = p
-        .birth_date
-        .and_then(|d| Local::now().date_naive().years_since(d));
-
     let today = Local::now().date_naive();
+    let age = p.birth_date.and_then(|d| today.years_since(d));
+
     let (active_days, completed_habits) = match &*entries.read() {
         Some(Ok(list)) => (
             count_active_days(list, today).to_string(),

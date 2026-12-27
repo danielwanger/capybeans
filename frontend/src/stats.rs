@@ -13,8 +13,8 @@ pub struct Entry {
 pub fn count_completed(entries: &[Entry], today: NaiveDate) -> usize {
     let mut count = 0;
 
-    for habit in entries {
-        if habit.entry_date <= today && habit.completed {
+    for e in entries {
+        if e.entry_date <= today && e.completed {
             count += 1;
         }
     }
@@ -25,9 +25,9 @@ pub fn count_completed(entries: &[Entry], today: NaiveDate) -> usize {
 pub fn count_active_days(entries: &[Entry], today: NaiveDate) -> usize {
     let mut days = HashSet::new();
 
-    for habit in entries {
-        if habit.entry_date <= today && habit.completed {
-            days.insert(habit.entry_date);
+    for e in entries {
+        if e.entry_date <= today && e.completed {
+            days.insert(e.entry_date);
         }
     }
     days.len()
@@ -37,9 +37,9 @@ pub fn count_active_days(entries: &[Entry], today: NaiveDate) -> usize {
 fn count_checks_per_habit(entries: &[Entry], today: NaiveDate) -> HashMap<i64, usize> {
     let mut checks_per_habits = HashMap::new();
 
-    for habit in entries {
-        if habit.entry_date <= today && habit.completed {
-            *checks_per_habits.entry(habit.habit_id).or_insert(0) += 1;
+    for e in entries {
+        if e.entry_date <= today && e.completed {
+            *checks_per_habits.entry(e.habit_id).or_insert(0) += 1;
         }
     }
     checks_per_habits

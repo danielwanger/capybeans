@@ -345,6 +345,10 @@ p {
     }
 }
 
+.stat-tile svg {
+    color: #588157;
+}
+
 /* Habit tracker */
 .habit-tracker {
     display: flex;

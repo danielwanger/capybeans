@@ -3,6 +3,7 @@ use crate::profile_logic::{
 };
 use chrono::{DateTime, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Bean, CalendarDays, CircleCheck, Star};
 use serde::Deserialize;
 
 const PROFILE_URL: &str = "http://127.0.0.1:3000/api/profiles";
@@ -42,6 +43,18 @@ fn get_initial(name: &str) -> char {
         .to_uppercase()
         .next()
         .unwrap_or('?')
+}
+
+#[component]
+fn StatTile(icon: Element, label: String, value: String) -> Element {
+    rsx! {
+        div {
+            class: "stat-tile",
+            span { {icon} }
+            strong { class: "stat-value", " {value}" }
+            small { "{label}" }
+        }
+    }
 }
 
 #[component]
@@ -169,7 +182,27 @@ pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
             h3 {
                 "Statistiken"
             }
-            p { "Beans: {p.beans}" }
+
+            StatTile {
+                icon: rsx! {Bean {size: 28} },
+                label: "Gesammelte Bohnen",
+                value: " {p.beans}"
+            }
+            StatTile {
+                icon: rsx! {CalendarDays {size: 28} },
+                label: "Aktive Tage",
+                value: "-"
+            }
+            StatTile {
+                icon: rsx! {CircleCheck {size: 28} },
+                label: "Abgeschlossene Habits",
+                value: "-"
+            }
+            StatTile {
+                icon: rsx! {Star {size: 28} },
+                label: "Lieblingshabit",
+                value: "-"
+            }
         }
 
         div {

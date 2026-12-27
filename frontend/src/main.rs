@@ -4,6 +4,7 @@ mod habit_tracker;
 mod pop_up_module;
 mod profile;
 mod profile_logic;
+mod stats;
 
 //  Autor: Luise
 use crate::calendars::Calendar;

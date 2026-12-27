@@ -1,12 +1,15 @@
 use crate::profile_logic::{
     calculate_level, calculate_level_progress, total_beans_required_for_level,
 };
+use crate::stats::{Entry, count_active_days, count_completed, favourite_habit};
 use chrono::{DateTime, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Bean, CalendarDays, CircleCheck, Star};
 use serde::Deserialize;
 
 const PROFILE_URL: &str = "http://127.0.0.1:3000/api/profiles";
+const ENTRIES_URL: &str = "http://127.0.0.1:3000/api/habits_entries";
+const HABIT_URL: &str = "http://127.0.0.1:3000/api/habits";
 // Testuser für Prod, da noch kein Login
 const TEST_USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 
@@ -19,6 +22,12 @@ struct ProfileData {
     level: i32,
     birth_date: Option<NaiveDate>,
     created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct HabitName {
+    id: i64,
+    name: String,
 }
 
 /// Lädt Profil vom Backend, Fehler auf jeder Ebene des Requests
@@ -35,7 +44,34 @@ async fn load_profile() -> Result<ProfileData, String> {
         .map_err(|e| format!("JSON konnte nicht gelesen werden: {e:?}"))
 }
 
-// Gibt den ersten Buchstaben des Usernamen zurück
+/// Lädt Habiteinträge vom Backend
+async fn load_entries() -> Result<Vec<Entry>, String> {
+    let url = format!("{ENTRIES_URL}?user_id={TEST_USER_ID}");
+
+    reqwest::get(&url)
+        .await
+        .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
+        .error_for_status()
+        .map_err(|e| format!("Serverfehler: {e}"))?
+        .json::<Vec<Entry>>()
+        .await
+        .map_err(|e| format!("JSON konnte nicht gelesen werden: {e:?}"))
+}
+
+async fn load_habits() -> Result<Vec<HabitName>, String> {
+    let url = format!("{HABIT_URL}?user_id={TEST_USER_ID}");
+
+    reqwest::get(&url)
+        .await
+        .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
+        .error_for_status()
+        .map_err(|e| format!("Serverfehler: {e}"))?
+        .json::<Vec<HabitName>>()
+        .await
+        .map_err(|e| format!("JSON konnte nicht gelesen werden: {e:?}"))
+}
+
+/// Gibt den ersten Buchstaben des Usernamen zurück
 fn get_initial(name: &str) -> char {
     name.chars()
         .next()
@@ -60,6 +96,9 @@ fn StatTile(icon: Element, label: String, value: String) -> Element {
 #[component]
 pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
     let profile = use_resource(load_profile);
+    let entries = use_resource(load_entries);
+    let habits = use_resource(load_habits);
+
     // Kopie, damit nicht auf geliehenen Daten arbeiten (siehe Ownership)
     let profile_data = profile.read().clone();
 
@@ -86,6 +125,23 @@ pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
     let age = p
         .birth_date
         .and_then(|d| Local::now().date_naive().years_since(d));
+
+    let today = Local::now().date_naive();
+    let (active_days, completed_habits) = match &*entries.read() {
+        Some(Ok(list)) => (
+            count_active_days(list, today).to_string(),
+            count_completed(list, today).to_string(),
+        ),
+        _ => ("-".to_string(), "-".to_string()),
+    };
+
+    let favourite = match (&*entries.read(), &*habits.read()) {
+        (Some(Ok(entry_list)), Some(Ok(habit_list))) => favourite_habit(entry_list, today)
+            .and_then(|id| habit_list.iter().find(|habit| habit.id == id))
+            .map(|habit| habit.name.clone())
+            .unwrap_or_else(|| "-".to_string()),
+        _ => "-".to_string(),
+    };
 
     rsx! {
         h2 {
@@ -186,22 +242,22 @@ pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
             StatTile {
                 icon: rsx! {Bean {size: 28} },
                 label: "Gesammelte Bohnen",
-                value: " {p.beans}"
+                value: " {p.beans} "
             }
             StatTile {
                 icon: rsx! {CalendarDays {size: 28} },
                 label: "Aktive Tage",
-                value: "-"
+                value: " {active_days} "
             }
             StatTile {
                 icon: rsx! {CircleCheck {size: 28} },
                 label: "Abgeschlossene Habits",
-                value: "-"
+                value: " {completed_habits} "
             }
             StatTile {
                 icon: rsx! {Star {size: 28} },
                 label: "Lieblingshabit",
-                value: "-"
+                value: " {favourite} "
             }
         }
 

@@ -814,3 +814,36 @@ button:disabled {
     background-color: #9fd83d;
     outline: 2px solid #a3b18a;
 }
+
+/* Journal */
+.journal {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.journal-question {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.journal-question label {
+    color: #344e41;
+    font-weight: 600;
+}
+
+.journal-question textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #d5ddcf;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #344e41;
+    font: inherit;
+    resize: vertical;
+}
+
+.journal-question textarea:focus {
+    outline: 2px solid #287A46;
+    outline-offset: 1px;
+}

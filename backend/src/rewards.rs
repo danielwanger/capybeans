@@ -26,8 +26,8 @@ pub fn beans_for_completed_habit() -> i32 {
     3
 }
 
-pub fn add_beans(current_beans: i32, earned_beans: i32) -> i32 {
-    current_beans.max(0) + earned_beans.max(0)
+pub fn add_beans(current_beans: i32, bean_change: i32) -> i32 {
+    (current_beans.max(0) + bean_change).max(0)
 }
 
 #[cfg(test)]
@@ -67,7 +67,8 @@ mod tests {
         assert_eq!(add_beans(67, 3), 70);
         assert_eq!(add_beans(247, 3), 250);
         assert_eq!(add_beans(0, 3), 3);
-        assert_eq!(add_beans(100, -3), 100);
+        assert_eq!(add_beans(100, -3), 97);
+        assert_eq!(add_beans(3, -3), 0);
         assert_eq!(add_beans(100, 0), 100);
         assert_eq!(add_beans(-10, 3), 3);
         assert_eq!(add_beans(-10, -3), 0);

@@ -1,17 +1,17 @@
 mod calendar_logic;
 mod calendars;
 mod habit_tracker;
+mod journal;
 mod pop_up_module;
 mod profile;
-mod journal;
 
 //  Autor: Luise
 use crate::calendars::Calendar;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::ListChecks;
 use habit_tracker::HabitTracker;
-use profile::Profile;
 use journal::Journal;
+use profile::Profile;
 
 // Autor: Divjot
 #[derive(Clone, PartialEq)]
@@ -78,7 +78,7 @@ pub fn App() -> Element {
                 "Calendar"
             }
 
-            button { 
+            button {
                 onclick: move |_| {
                     app_state.set(AppState :: Journal);
                 },

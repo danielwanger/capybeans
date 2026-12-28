@@ -847,3 +847,20 @@ button:disabled {
     outline: 2px solid #287A46;
     outline-offset: 1px;
 }
+
+.journal-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.journal-saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #588157;
+    font-weight: 600;
+    
+}

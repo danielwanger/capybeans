@@ -23,7 +23,7 @@ pub fn Journal() -> Element {
             class: "journal",
             h2 { "Journal" }
             p { "{date}"}
-         
+
 
          for (i, question) in QUESTIONS.into_iter().enumerate() {
             div {
@@ -40,21 +40,21 @@ pub fn Journal() -> Element {
                     oninput: move |e: FormEvent| {
                         answers.write()[i] =e.value();
                         saved.set(false);
-                    
+
                     },
                   }
              }
          }
-         div { 
+         div {
             class: "journal-actions",
             if saved() {
-                span { 
+                span {
                     class: "journal-saved",
                     "Saved"
                    Check {size: 18}
                 }
             }
-            button { 
+            button {
                 class:"primary-button",
                 r#type: "button",
                 //gespert solange alle felder leer sind

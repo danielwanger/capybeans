@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
 const API_URL_ENTRY: &str = "http://127.0.0.1:3000/api/habits_entries";
 const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
-const DAYS: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; // DAYS als globales Array für den thead der Matrix
+const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; // DAYS als globales Array für den thead der Matrix
 const BEANS_PER_CHECK: usize = 3;
 
 const CAPYBARA_NORMAL: Asset = asset!("/assets/images/capybara_whole_body.png");
@@ -75,10 +75,10 @@ struct SaveHabitEntryRequest {
 
 fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
     if possible > 0 && checks == possible {
-        (CAPYBARA_BALL, "Rundes Capybara")
+        (CAPYBARA_BALL, "Round Capybara")
     } else if checks * 2 > possible {
         // wenn Checks mehr als die Hälfte der Buttons ausmacht
-        (CAPYBARA_FAT, "Sattes Capybara")
+        (CAPYBARA_FAT, "Full Capybara")
     } else {
         (CAPYBARA_NORMAL, "Capybara")
     }
@@ -279,7 +279,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                 thead {
                     tr {
                         th {
-                            class: "name-col", "Meine Gewohnheiten"
+                            class: "name-col", "My habits"
                         }
                         for (i, d) in week.iter().enumerate() {
                             th {
@@ -289,7 +289,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                 small { "{d.day()}" }
                             }
                         }
-                        th { "Bohnen" }
+                        th { "Beans" }
                     }
                 }
                     tbody {
@@ -337,7 +337,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
 
                 div {
                     class: "total",
-                    span { "Deine Bohnen diese Woche:"}
+                    span { "My beans this week:"}
                     strong { "{total}" }
                     img {
                         class: "capybara-habit-tracker",
@@ -407,13 +407,13 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                         // für Barrierefreiheit
                         role: "dialog",
                         aria_modal: "true",
-                        aria_label: "Haken entfernen",
+                        aria_label: "Remove check mark",
 
                         div {
                             class: "pop-heading",
                             div {
-                                h2 { "Haken entfernen?" }
-                                p { "Soll der EIntrag vom {date.format(\"%d.%m.%Y\")} wirklich auf \"nicht erledigt\" gesetzt werden?" }
+                                h2 { "Remove check mark?" }
+                                p { "Do you really want to mark the entry from {date.format(\"%d.%m.%Y\")} as not done?" }
                             }
                         }
 
@@ -423,7 +423,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                 r#type: "button",
                                 class: "secondary-button",
                                 onclick: move |_| confirm_uncheck.set(None),
-                                "Abbrechen"
+                                "Cancel"
                             }
                             button {
                                 r#type: "button",
@@ -432,7 +432,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                     confirm_uncheck.set(None);
                                     toggle_entry(id, date, false, overrides, saving, error, show_level_up);
                                 },
-                                "Ja, entfernen."
+                                "Yes, remove."
                             }
                         }
                     }

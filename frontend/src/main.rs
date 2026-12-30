@@ -1,6 +1,7 @@
 mod calendar_logic;
 mod calendars;
 mod habit_tracker;
+mod journal;
 mod pop_up_module;
 mod profile;
 mod profile_logic;
@@ -10,6 +11,7 @@ use crate::calendars::Calendar;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::ListChecks;
 use habit_tracker::HabitTracker;
+use journal::Journal;
 use profile::Profile;
 
 // Autor: Divjot
@@ -21,6 +23,7 @@ enum AppState {
     Settings,
     Kalendar,
     ToDo,
+    Journal,
 }
 
 const CAPYBARA_IMG: Asset = asset!("/assets/images/capybara.png");
@@ -79,6 +82,13 @@ pub fn App() -> Element {
 
             button {
                 onclick: move |_| {
+                    app_state.set(AppState :: Journal);
+                },
+                "Journal"
+            }
+
+            button {
+                onclick: move |_| {
                     app_state.set(AppState :: ToDo);
                 },
                 "ToDo"
@@ -123,6 +133,10 @@ pub fn App() -> Element {
 
                 AppState :: Kalendar => rsx! {
                     Calendar {}
+                },
+
+                AppState :: Journal => rsx! {
+                    Journal {}
                 },
 
                 AppState :: ToDo => rsx! {

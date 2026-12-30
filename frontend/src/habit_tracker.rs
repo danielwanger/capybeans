@@ -102,7 +102,7 @@ async fn save_entry(
     habit_id: i64,
     date: NaiveDate,
     completed: bool,
-) -> Result<(), String> {
+) -> Result<SaveHabitEntryResponse, String> {
     reqwest::Client::new()
         .post(API_URL_ENTRY)
         .bearer_auth(access_token)
@@ -127,6 +127,7 @@ fn toggle_entry(
     id: i64,
     date: NaiveDate,
     new_val: bool,
+    access_token: String,
     mut overrides: Signal<HashMap<(i64, NaiveDate), bool>>,
     mut saving: Signal<HashSet<(i64, NaiveDate)>>,
     mut error: Signal<Option<String>>,
@@ -141,7 +142,7 @@ fn toggle_entry(
     let prev_val = overrides.write().insert((id, date), new_val); // alter Wert
     spawn(async move {
         // Aufgabe im Hintergrund
-        match save_entry(id, date, new_val).await {
+        match save_entry(access_token, id, date, new_val).await {
             Ok(response) => {
                 if response.leveled_up {
                     show_level_up.set(true);
@@ -164,10 +165,9 @@ fn toggle_entry(
 }
 
 #[component]
-pub fn HabitTracker() -> Element {
+pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     let session = use_context::<Signal<Option<AuthSession>>>();
     let access_token = session().map(|auth| auth.access_token);
-
     // Komponente als Abonnent der Signale => automatische Aktualisierung der UI bei Änderung der Signale
     // use_signal ist ein Hook, der die Komponente bei veränderten Wert neu rendert
     let mut show_pop = use_signal(|| false);
@@ -182,7 +182,8 @@ pub fn HabitTracker() -> Element {
     let overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);
     // Zellen (habit_id, date), die gerade gespeichert werden und gesperrt sind (Schlüssel wie bei overrides)
     let saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
-    let error = use_signal(|| None::<String>);
+    //let error = use_signal(|| None::<String>);
+    let mut error = use_signal(|| None::<String>);
     // Zelle (habit_id, date), deren Haken entfernt werden soll
     let mut confirm_uncheck = use_signal(|| None::<(i64, NaiveDate)>);
 
@@ -333,42 +334,25 @@ pub fn HabitTracker() -> Element {
                                     {week.iter().map(|d| { // innere Schleife: sieben Tage
                                         let id = habit.id;
                                         let date = *d;
-                                        let on = is_done(id, date);
-                                        let new_val = !on;
-                                        let busy = saving.read().contains(&(id, date)); // true, wenn Zelle gerade speichert
                                         let token_for_save = access_token.clone();
+                                        let on = is_done(id, date);
+                                        let busy = saving.read().contains(&(id, date)); // true, wenn Zelle gerade speichert
                                         rsx! {
                                             td { key: "{date}",
                                                 button {
                                                     class: if on { "cell on" } else { "cell" },
                                                     disabled: busy || !entries_ready,
                                                     onclick: move |_| {
-                                                        if saving.read().contains(&(id, date)) { // nochmaliges Prüfen
-                                                            return;
-                                                        }
-                                                        error.set(None);
-                                                        saving.write().insert((id, date)); // Button wird gesperrt
-                                                        let prev_val = overrides.write().insert((id, date), new_val);
-                                                        let token = token_for_save.clone();
-                                                        spawn(async move { // Aufgabe im Hintergrund
-                                                            let Some(token) = token else {
-                                                                error.set(Some("Please log in again.".to_string()));
-                                                                saving.write().remove(&(id, date));
-                                                                return;
-                                                            };
-                                                            if let Err(e) = save_entry(token, id, date, new_val).await {
-                                                                match prev_val {
-                                                                    Some(old_val) => {
-                                                                        overrides.write().insert((id, date), old_val);
-                                                                    }
-                                                                    None => {
-                                                                        overrides.write().remove(&(id,date));
-                                                                    }
+                                                        if on {
+                                                            confirm_uncheck.set(Some((id, date)));
+                                                        } else {
+                                                            //toggle_entry(id, date, true, overrides, saving, error, show_level_up); // overrides, saving und error werden als Copy-Wert weitergereicht
+                                                            if let Some(token) = token_for_save.clone() {
+                                                                toggle_entry(id, date, true, token, overrides, saving, error, show_level_up);
+                                                                } else {
+                                                                    error.set(Some("Please log in again.".to_string()));
                                                                 }
-                                                                error.set(Some(e));
-                                                            }
-                                                            saving.write().remove(&(id, date)); // Button wird entsperrt
-                                                        });
+                                                        }
                                                     },
                                                     if on { Check { size: 16 } }
                                                 }
@@ -407,7 +391,7 @@ pub fn HabitTracker() -> Element {
                 p { "Habits werden geladen..." }
         },
     };
-
+    let token_for_confirm = access_token.clone();
     rsx! {
         section {
             class: "habit-tracker",
@@ -446,7 +430,6 @@ pub fn HabitTracker() -> Element {
             }
 
             {habit_list}
-
             if let Some((id, date)) = confirm_uncheck() {
                 // nutzt schon vorhandene Klassen
                 div {
@@ -479,7 +462,12 @@ pub fn HabitTracker() -> Element {
                                 class: "primary-button",
                                 onclick: move |_| {
                                     confirm_uncheck.set(None);
-                                    toggle_entry(id, date, false, overrides, saving, error, show_level_up);
+                                    //toggle_entry(id, date, false, overrides, saving, error, show_level_up);
+                                    if let Some(token) = token_for_confirm.clone() {
+                                        toggle_entry(id, date, false, token, overrides, saving, error, show_level_up);
+                                    } else {
+                                        error.set(Some("Please log in again.".to_string()));
+                                    }
                                 },
                                 "Ja, entfernen."
                             }
@@ -583,7 +571,7 @@ pub fn HabitTracker() -> Element {
 
                                         spawn(async move {
                                             //match create_habit(name, description).await {
-                        let result = match token {
+                                    let result = match token {
                                                 Some(token) => create_habit(token, name, description).await,
                                                 None => Err("Please log in again.".to_string()),
                                             };

@@ -384,7 +384,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
                 button { onclick: move |_| week_offset -= 1, ArrowLeft { size: 18 } }
-                span {"{monday.format(\"%d.%m.%Y\")} - {sunday.format(\"%d.%m.%Y\")}"}
+                span {"{monday.format(\"%Y-%m-%d\")} - {sunday.format(\"%Y-%m-%d\")}"}
                 button { onclick: move |_| week_offset += 1, ArrowRight { size: 18 } }
             }
 
@@ -413,7 +413,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                             class: "pop-heading",
                             div {
                                 h2 { "Remove check mark?" }
-                                p { "Do you really want to mark the entry from {date.format(\"%d.%m.%Y\")} as not done?" }
+                                p { "Do you really want to mark the entry from {date.format(\"%Y-%m-%d\")} as not done?" }
                             }
                         }
 

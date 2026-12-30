@@ -26,3 +26,21 @@ pub async fn list_habits(pool: &PgPool, user_id: Uuid) -> Result<Vec<Habit>, sql
     .fetch_all(pool)
     .await
 }
+
+pub async fn create_habit(
+    pool: &PgPool, // Pool wird ausgeliehen
+    user_id: Uuid,
+    name: String,
+    description: Option<String>,
+) -> Result<Habit, sqlx::Error> {
+    sqlx::query_as::<_, Habit>(
+        "INSERT INTO public.habits (user_id, name, description)
+        VALUES ($1, $2, $3)
+        RETURNING *",
+    )
+    .bind(user_id) // $1
+    .bind(name) // $2
+    .bind(description.unwrap_or_default()) // $3
+    .fetch_one(pool) // erwartet nur eine Zeile
+    .await
+}

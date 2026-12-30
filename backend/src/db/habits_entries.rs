@@ -15,6 +15,12 @@ pub struct HabitEntry {
     pub completed: bool,
 }
 
+#[derive(Serialize, Deserialize, Debug)]
+pub struct HabitEntryResponse {
+    pub entry: HabitEntry,
+    pub leveled_up: bool,
+}
+
 // asynchrone Funktion, die einen Vektor mit allen HabitEntries ausspuckt pro User
 pub async fn list_habit_entries(
     pool: &PgPool,
@@ -37,7 +43,7 @@ pub async fn save_habit_entry(
     habit_id: i64,
     entry_date: naive::NaiveDate,
     completed: bool,
-) -> Result<HabitEntry, sqlx::Error> {
+) -> Result<HabitEntryResponse, sqlx::Error> {
     let mut tx = pool.begin().await?;
     // Datensatz sperren für Transaktion
     sqlx::query(
@@ -53,11 +59,12 @@ pub async fn save_habit_entry(
 
     let previous_completed = get_completion_status(&mut tx, habit_id, entry_date, user_id).await?;
 
-    let should_award_beans = completed && previous_completed != Some(true);
+    let bean_change = calculate_bean_change(previous_completed, completed);
 
-    if should_award_beans {
-        let beans = rewards::beans_for_completed_habit();
-        add_beans_to_profile(&mut tx, user_id, beans).await?;
+    let mut leveled_up = false;
+
+    if bean_change != 0 {
+        leveled_up = add_beans_to_profile(&mut tx, user_id, bean_change).await?;
     }
 
     let saved_entry = sqlx::query_as::<_, HabitEntry>(
@@ -79,9 +86,21 @@ pub async fn save_habit_entry(
 
     tx.commit().await?;
 
-    Ok(saved_entry)
+    Ok(HabitEntryResponse {
+        entry: saved_entry,
+        leveled_up,
+    })
 }
 
+fn calculate_bean_change(previous_completed: Option<bool>, completed: bool) -> i32 {
+    match (previous_completed, completed) {
+        (None, true) | (Some(false), true) => rewards::beans_for_completed_habit(),
+        (Some(true), false) => -rewards::beans_for_completed_habit(),
+        _ => 0,
+    }
+}
+
+// Completion-Status Abfrage
 async fn get_completion_status(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     habit_id: i64,
@@ -101,4 +120,19 @@ async fn get_completion_status(
     .await?;
 
     Ok(completed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_calculate_bean_change() {
+        assert_eq!(calculate_bean_change(None, true), 3);
+        assert_eq!(calculate_bean_change(Some(false), true), 3);
+        assert_eq!(calculate_bean_change(Some(true), false), -3);
+        assert_eq!(calculate_bean_change(Some(true), true), 0);
+        assert_eq!(calculate_bean_change(Some(false), false), 0);
+        assert_eq!(calculate_bean_change(None, false), 0);
+    }
 }

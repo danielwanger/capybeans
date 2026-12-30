@@ -34,9 +34,17 @@ struct RequestHabitEntry {
     completed: bool,
 }
 
+#[derive(Deserialize)]
+struct RequestNewHabit {
+    user_id: Uuid,
+    name: String,
+    description: Option<String>,
+}
+
 pub fn create_routes(pool: PgPool, auth: AuthConfig) -> Router {
     Router::new()
-        .route("/api/habits", get(get_habits).post(create_habit))
+        .route("/api/habits", get(get_habits).post(new_habit))
+        //.route("/api/habits", get(get_habits).post(create_habit))
         .route("/api/events", get(get_events))
         //.route("/api/habits_entries", get(get_habits_entries))
         .route(
@@ -62,35 +70,22 @@ async fn get_habits(
         })
 }
 
-async fn create_habit(
+async fn new_habit(
     State(pool): State<PgPool>,
-    Extension(user): Extension<AuthenticatedUser>,
-    Json(data): Json<CreateHabitRequest>,
-) -> Result<(StatusCode, Json<habits::Habit>), StatusCode> {
-    let name = data.name.trim();
-    if name.is_empty() || name.len() > 100 {
+    Json(data): Json<RequestNewHabit>,
+) -> Result<Json<habits::Habit>, StatusCode> {
+    // Name vorher behandeln, Description ist ja optional
+    let name = data.name.trim().to_string();
+    if name.is_empty() {
         return Err(StatusCode::BAD_REQUEST);
     }
-    if data.description.as_ref().is_some_and(|d| d.len() > 500) {
-        return Err(StatusCode::BAD_REQUEST);
-    }
-
-    let habit = sqlx::query_as::<_, habits::Habit>(
-        r#"INSERT INTO public.habits (user_id, name, description)
-           VALUES ($1, $2, $3)
-           RETURNING id, user_id, name, description, created_at"#,
-    )
-    .bind(user.user_id)
-    .bind(name)
-    .bind(data.description.unwrap_or_default())
-    .fetch_one(&pool)
-    .await
-    .map_err(|e| {
-        eprintln!("create_habit failed: {e}");
-        StatusCode::INTERNAL_SERVER_ERROR
-    })?;
-
-    Ok((StatusCode::CREATED, Json(habit)))
+    habits::create_habit(&pool, data.user_id, name, data.description)
+        .await
+        .map(Json)
+        .map_err(|e| {
+            eprintln!("create_habit fehlgeschlagen: {e}");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })
 }
 
 async fn get_events(
@@ -123,7 +118,7 @@ async fn new_habit_entry(
     State(pool): State<PgPool>,
     Extension(user): Extension<AuthenticatedUser>,
     Json(data): Json<RequestHabitEntry>,
-) -> Result<Json<habits_entries::HabitEntry>, StatusCode> {
+) -> Result<Json<habits_entries::HabitEntryResponse>, StatusCode> {
     // only access your own habit
     let owns_habit = sqlx::query_scalar::<_, bool>(
         "SELECT EXISTS(SELECT 1 FROM public.habits WHERE id = $1 AND user_id = $2)",

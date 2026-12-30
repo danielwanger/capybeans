@@ -90,6 +90,12 @@ fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
     }
 }
 
+// Format der Antwort
+#[derive(Debug, Deserialize)]
+struct SaveHabitEntryResponse {
+    leveled_up: bool,
+}
+
 // HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
 async fn save_entry(
     access_token: String,
@@ -110,8 +116,51 @@ async fn save_entry(
         .await
         .map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?
         .error_for_status()
-        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?;
-    Ok(())
+        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?
+        .json::<SaveHabitEntryResponse>()
+        .await
+        .map_err(|e| format!("Antwort konnte nicht gelesen werden: {e}"))
+}
+
+// Logik der Haken in eine Funktion ausgelagert
+fn toggle_entry(
+    id: i64,
+    date: NaiveDate,
+    new_val: bool,
+    mut overrides: Signal<HashMap<(i64, NaiveDate), bool>>,
+    mut saving: Signal<HashSet<(i64, NaiveDate)>>,
+    mut error: Signal<Option<String>>,
+    mut show_level_up: Signal<bool>,
+) {
+    if saving.read().contains(&(id, date)) {
+        // nochmaliges Prüfen
+        return;
+    }
+    error.set(None);
+    saving.write().insert((id, date)); // Button wird gesperrt
+    let prev_val = overrides.write().insert((id, date), new_val); // alter Wert
+    spawn(async move {
+        // Aufgabe im Hintergrund
+        match save_entry(id, date, new_val).await {
+            Ok(response) => {
+                if response.leveled_up {
+                    show_level_up.set(true);
+                }
+            }
+            Err(e) => {
+                match prev_val {
+                    Some(old_val) => {
+                        overrides.write().insert((id, date), old_val);
+                    }
+                    None => {
+                        overrides.write().remove(&(id, date));
+                    }
+                }
+                error.set(Some(e));
+            }
+        }
+        saving.write().remove(&(id, date)); // Button wird entsperrt
+    });
 }
 
 #[component]
@@ -130,10 +179,12 @@ pub fn HabitTracker() -> Element {
 
     let mut week_offset = use_signal(|| 0i64);
     // lokale Map mit Schlüssel (habit_id, date) und Wert true/false
-    let mut overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);
+    let overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);
     // Zellen (habit_id, date), die gerade gespeichert werden und gesperrt sind (Schlüssel wie bei overrides)
-    let mut saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
-    let mut error = use_signal(|| None::<String>);
+    let saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
+    let error = use_signal(|| None::<String>);
+    // Zelle (habit_id, date), deren Haken entfernt werden soll
+    let mut confirm_uncheck = use_signal(|| None::<(i64, NaiveDate)>);
 
     // Montag, Sonntag
     let today = Local::now().date_naive(); // nur noch aktuelles Datum ohne Uhrzeit und Zeitzone
@@ -382,7 +433,7 @@ pub fn HabitTracker() -> Element {
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
                 button { onclick: move |_| week_offset -= 1, ArrowLeft { size: 18 } }
-                span {"{monday.format(\"%d.%m.\")} - {sunday.format(\"%d.%m.\")}"}
+                span {"{monday.format(\"%d.%m.%Y\")} - {sunday.format(\"%d.%m.%Y\")}"}
                 button { onclick: move |_| week_offset += 1, ArrowRight { size: 18 } }
             }
 
@@ -395,6 +446,47 @@ pub fn HabitTracker() -> Element {
             }
 
             {habit_list}
+
+            if let Some((id, date)) = confirm_uncheck() {
+                // nutzt schon vorhandene Klassen
+                div {
+                    class: "pop-backdrop",
+                    div {
+                        class: "habit-pop",
+                        // für Barrierefreiheit
+                        role: "dialog",
+                        aria_modal: "true",
+                        aria_label: "Haken entfernen",
+
+                        div {
+                            class: "pop-heading",
+                            div {
+                                h2 { "Haken entfernen?" }
+                                p { "Soll der EIntrag vom {date.format(\"%d.%m.%Y\")} wirklich auf \"nicht erledigt\" gesetzt werden?" }
+                            }
+                        }
+
+                        div {
+                            class: "pop-actions",
+                            button {
+                                r#type: "button",
+                                class: "secondary-button",
+                                onclick: move |_| confirm_uncheck.set(None),
+                                "Abbrechen"
+                            }
+                            button {
+                                r#type: "button",
+                                class: "primary-button",
+                                onclick: move |_| {
+                                    confirm_uncheck.set(None);
+                                    toggle_entry(id, date, false, overrides, saving, error, show_level_up);
+                                },
+                                "Ja, entfernen."
+                            }
+                        }
+                    }
+                }
+            }
 
             if show_pop() {
                 div {

@@ -5,6 +5,7 @@ mod config;
 mod habit_tracker;
 mod pop_up_module;
 mod profile;
+mod profile_logic;
 
 //  Autor: Luise
 use crate::auth::{AuthScreen, AuthSession, supabase_logout};
@@ -39,6 +40,7 @@ pub fn App() -> Element {
     // Autor: Divjot
     let mut app_state = use_signal(|| AppState::Dashboard);
     let mut session = use_context_provider(|| Signal::new(None::<AuthSession>));
+    let show_level_up = use_signal(|| false);
 
     // Autor: Luise
     rsx! {
@@ -125,10 +127,10 @@ pub fn App() -> Element {
                         p {"Complete view of HabitTracker"}
                     },
 
-                    // Autor: Luise
-                    AppState :: HabitTracker => rsx! {
-                        HabitTracker {}
-                    },
+                // Autor: Luise
+                AppState :: HabitTracker => rsx! {
+                    HabitTracker { show_level_up }
+                },
 
                     AppState :: Settings => rsx! {
                         h2 {"Settings"}
@@ -144,11 +146,11 @@ pub fn App() -> Element {
                         p {"Capybara will help you add ToDo"}
                     },
 
-                    AppState :: Profile => rsx! {
-                        Profile {}
-                    }
+                AppState :: Profile => rsx! {
+                    Profile { show_level_up }
                 }
-            }
-        }
+            } //closes match
+            } //closed div
+            } //closes else
     }
 }

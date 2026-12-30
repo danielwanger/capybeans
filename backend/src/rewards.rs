@@ -32,20 +32,21 @@ pub fn add_beans(current_beans: i32, bean_change: i32) -> i32 {
     (current_beans.max(0) + bean_change).max(0)
 }
 
+#[allow(dead_code)] // nur provisorisch, weil sonst lässt mich clippy nicht committen
 pub fn calculate_streak(days: &[NaiveDate], today: NaiveDate) -> i32 {
     let Some(&latest) = days.first() else {
         return 0; // wenn days leer ist
     };
 
-    let nostreakanymore = (today - latest).num_days() > 1;
-
-    if nostreakanymore {
+    let no_streak_anymore = (today - latest).num_days() > 1;
+    if no_streak_anymore {
         return 0;
     }
 
     let mut streak = 1;
-    for pair in days.windows(2) { // Slice mit genau 2 Elementen
-        if (pair[0]-pair[1]).num_days() == 1 {
+    for pair in days.windows(2) {
+        // Slice mit genau 2 Elementen
+        if (pair[0] - pair[1]).num_days() == 1 {
             streak += 1;
         } else {
             break;

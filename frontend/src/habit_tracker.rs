@@ -106,12 +106,12 @@ async fn save_entry(
         })
         .send()
         .await
-        .map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?
+        .map_err(|e| format!("Saving failed: {e}"))?
         .error_for_status()
-        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?
+        .map_err(|e| format!("Server error while saving: {e}"))?
         .json::<SaveHabitEntryResponse>()
         .await
-        .map_err(|e| format!("Antwort konnte nicht gelesen werden: {e}"))
+        .map_err(|e| format!("Could not read the response: {e}"))
 }
 
 // Logik der Haken in eine Funktion ausgelagert
@@ -210,14 +210,14 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     let entries = use_resource(|| async {
         let response = reqwest::get(format!("{API_URL_ENTRY}?user_id={USER_ID}"))
             .await
-            .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
+            .map_err(|e| format!("Request failed: {e}"))?
             .error_for_status()
-            .map_err(|e| format!("Serverfehler: {e}"))?;
+            .map_err(|e| format!("Server error: {e}"))?;
 
         response
             .json::<Vec<HabitEntry>>()
             .await
-            .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))
+            .map_err(|e| format!("Could not read the JSON: {e}"))
     });
 
     // Map mit Schlüssel (habit_id, date) und Wert true/false für direkten Zugriff
@@ -351,7 +351,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
         }
 
         Some(Err(error)) => rsx! {
-            p { "Fehler beim Laden: {error}" }
+            p { "Failed to load habits: {error}" }
         },
 
         None => rsx! {

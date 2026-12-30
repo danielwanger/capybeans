@@ -302,7 +302,7 @@ p {
 
     display: flex;
     align-items: center;
-    animation: level-up-appear 3s ease-in-out forwards;
+    animation: level-up-appear 5,4s ease-in-out forwards;
 }
 
 .level-up-animation img {

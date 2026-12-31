@@ -53,7 +53,7 @@ pub async fn add_beans_to_profile(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     user_id: Uuid,
     bean_change: i32,
-) -> Result<bool, sqlx::Error> {
+) -> Result<(bool, bool), sqlx::Error> {
     let current_beans = get_profile_beans(tx, user_id).await?;
     let current_level = rewards::calculate_level(current_beans);
 
@@ -61,6 +61,7 @@ pub async fn add_beans_to_profile(
     let new_level = rewards::calculate_level(new_beans);
 
     let leveled_up = new_level > current_level;
+    let leveled_down = new_level < current_level;
 
     sqlx::query(
         "UPDATE public.profiles
@@ -73,5 +74,5 @@ pub async fn add_beans_to_profile(
     .execute(&mut **tx)
     .await?;
 
-    Ok(leveled_up)
+    Ok((leveled_up, leveled_down))
 }

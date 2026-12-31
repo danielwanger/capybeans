@@ -88,6 +88,7 @@ fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
 #[derive(Debug, Deserialize)]
 struct SaveHabitEntryResponse {
     leveled_up: bool,
+    leveled_down: bool,
 }
 
 // HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
@@ -137,6 +138,8 @@ fn toggle_entry(
             Ok(response) => {
                 if response.leveled_up {
                     show_level_up.set(true);
+                } else if response.leveled_down {
+                    show_level_up.set(false);
                 }
             }
             Err(e) => {

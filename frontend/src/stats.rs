@@ -9,12 +9,17 @@ pub struct Entry {
     completed: bool,
 }
 
+/// Ein Eintrag zählt, wenn er abgehakt ist und nicht in der Zukunft liegt
+fn is_counted(entry: &Entry, today: NaiveDate) -> bool {
+    entry.entry_date <= today && entry.completed
+}
+
 /// Zählt alle Haken bis einschließlich today
 pub fn count_completed(entries: &[Entry], today: NaiveDate) -> usize {
     let mut count = 0;
 
-    for e in entries {
-        if e.entry_date <= today && e.completed {
+    for entry in entries {
+        if is_counted(entry, today) {
             count += 1;
         }
     }
@@ -25,9 +30,9 @@ pub fn count_completed(entries: &[Entry], today: NaiveDate) -> usize {
 pub fn count_active_days(entries: &[Entry], today: NaiveDate) -> usize {
     let mut days = HashSet::new();
 
-    for e in entries {
-        if e.entry_date <= today && e.completed {
-            days.insert(e.entry_date);
+    for entry in entries {
+        if is_counted(entry, today) {
+            days.insert(entry.entry_date);
         }
     }
     days.len()
@@ -37,9 +42,9 @@ pub fn count_active_days(entries: &[Entry], today: NaiveDate) -> usize {
 fn count_checks_per_habit(entries: &[Entry], today: NaiveDate) -> HashMap<i64, usize> {
     let mut checks_per_habits = HashMap::new();
 
-    for e in entries {
-        if e.entry_date <= today && e.completed {
-            *checks_per_habits.entry(e.habit_id).or_insert(0) += 1;
+    for entry in entries {
+        if is_counted(entry, today) {
+            *checks_per_habits.entry(entry.habit_id).or_insert(0) += 1;
         }
     }
     checks_per_habits

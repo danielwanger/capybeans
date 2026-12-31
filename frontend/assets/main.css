@@ -262,6 +262,10 @@ p {
     grid-column: 1 / -1;
 }
 
+.profile-stats .err {
+    grid-column: 1 / -1;
+}
+
 .stat-tile {
     display: flex;
     flex-direction: column;

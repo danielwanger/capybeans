@@ -211,6 +211,14 @@ pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
                 "Statistiken"
             }
 
+            if let Some(Err(e)) = &*entries.read() {
+                p { class: "err", "Habit-Einträge konnten nicht geladen werden: {e}" }
+            }
+
+            if let Some(Err(e)) = &*habits.read() {
+                p { class: "err", "Habits konnten nicht geladen werden: {e}" }
+            }
+
             StatTile {
                 icon: rsx! {Bean {size: 28} },
                 label: "Gesammelte Bohnen",

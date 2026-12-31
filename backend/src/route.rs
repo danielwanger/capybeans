@@ -6,7 +6,7 @@ use axum::{Extension, Json, Router, extract::State, http::StatusCode, middleware
 use chrono::naive;
 use serde::Deserialize;
 use sqlx::PgPool;
-use uuid::Uuid;
+//use uuid::Uuid;
 
 //#[derive(Deserialize)]
 /* struct UserQuery {
@@ -30,7 +30,7 @@ struct RequestHabitEntry {
 
 #[derive(Deserialize)]
 struct RequestNewHabit {
-    user_id: Uuid,
+    //    user_id: Uuid,
     name: String,
     description: Option<String>,
 }
@@ -66,6 +66,7 @@ async fn get_habits(
 
 async fn new_habit(
     State(pool): State<PgPool>,
+    Extension(user): Extension<AuthenticatedUser>,
     Json(data): Json<RequestNewHabit>,
 ) -> Result<Json<habits::Habit>, StatusCode> {
     // Name vorher behandeln, Description ist ja optional
@@ -73,7 +74,7 @@ async fn new_habit(
     if name.is_empty() {
         return Err(StatusCode::BAD_REQUEST);
     }
-    habits::create_habit(&pool, data.user_id, name, data.description)
+    habits::create_habit(&pool, user.user_id, name, data.description)
         .await
         .map(Json)
         .map_err(|e| {

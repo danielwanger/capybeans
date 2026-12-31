@@ -81,10 +81,10 @@ struct SaveHabitEntryRequest {
 
 fn capybara_size(checks: usize, possible: usize) -> (Asset, &'static str) {
     if possible > 0 && checks == possible {
-        (CAPYBARA_BALL, "Rundes Capybara")
+        (CAPYBARA_BALL, "Round Capybara")
     } else if checks * 2 > possible {
         // wenn Checks mehr als die Hälfte der Buttons ausmacht
-        (CAPYBARA_FAT, "Sattes Capybara")
+        (CAPYBARA_FAT, "Full Capybara")
     } else {
         (CAPYBARA_NORMAL, "Capybara")
     }
@@ -114,12 +114,12 @@ async fn save_entry(
         })
         .send()
         .await
-        .map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?
+        .map_err(|e| format!("Saving failed: {e}"))?
         .error_for_status()
-        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?
+        .map_err(|e| format!("Server error while saving: {e}"))?
         .json::<SaveHabitEntryResponse>()
         .await
-        .map_err(|e| format!("Antwort konnte nicht gelesen werden: {e}"))
+        .map_err(|e| format!("Could not read the response: {e}"))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -306,7 +306,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                 thead {
                     tr {
                         th {
-                            class: "name-col", "Meine Gewohnheiten"
+                            class: "name-col", "My habits"
                         }
                         for (i, d) in week.iter().enumerate() {
                             th {
@@ -316,7 +316,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                 small { "{d.day()}" }
                             }
                         }
-                        th { "Bohnen" }
+                        th { "Beans" }
                     }
                 }
                     tbody {
@@ -370,7 +370,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
 
                 div {
                     class: "total",
-                    span { "Deine Bohnen diese Woche:"}
+                    span { "My beans this week:"}
                     strong { "{total}" }
                     img {
                         class: "capybara-habit-tracker",
@@ -384,7 +384,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
         }
 
         Some(Err(error)) => rsx! {
-            p { "Fehler beim Laden: {error}" }
+            p { "Failed to load habits: {error}" }
         },
 
         None => rsx! {
@@ -417,7 +417,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
                 button { onclick: move |_| week_offset -= 1, ArrowLeft { size: 18 } }
-                span {"{monday.format(\"%d.%m.%Y\")} - {sunday.format(\"%d.%m.%Y\")}"}
+                span {"{monday.format(\"%Y-%m-%d\")} - {sunday.format(\"%Y-%m-%d\")}"}
                 button { onclick: move |_| week_offset += 1, ArrowRight { size: 18 } }
             }
 
@@ -439,13 +439,13 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                         // für Barrierefreiheit
                         role: "dialog",
                         aria_modal: "true",
-                        aria_label: "Haken entfernen",
+                        aria_label: "Remove check mark",
 
                         div {
                             class: "pop-heading",
                             div {
-                                h2 { "Haken entfernen?" }
-                                p { "Soll der EIntrag vom {date.format(\"%d.%m.%Y\")} wirklich auf \"nicht erledigt\" gesetzt werden?" }
+                                h2 { "Remove check mark?" }
+                                p { "Do you really want to mark the entry from {date.format(\"%Y-%m-%d\")} as not done?" }
                             }
                         }
 
@@ -455,7 +455,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                 r#type: "button",
                                 class: "secondary-button",
                                 onclick: move |_| confirm_uncheck.set(None),
-                                "Abbrechen"
+                                "Cancel"
                             }
                             button {
                                 r#type: "button",
@@ -469,7 +469,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                         error.set(Some("Please log in again.".to_string()));
                                     }
                                 },
-                                "Ja, entfernen."
+                                "Yes, remove."
                             }
                         }
                     }

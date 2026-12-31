@@ -3,6 +3,7 @@ mod calendar_logic;
 mod calendars;
 mod config;
 mod habit_tracker;
+mod journal;
 mod pop_up_module;
 mod profile;
 mod profile_logic;
@@ -13,6 +14,7 @@ use crate::calendars::Calendar;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::ListChecks;
 use habit_tracker::HabitTracker;
+use journal::Journal;
 use profile::Profile;
 
 // Autor: Divjot
@@ -24,6 +26,7 @@ enum AppState {
     Settings,
     Kalendar,
     ToDo,
+    Journal,
 }
 
 const CAPYBARA_IMG: Asset = asset!("/assets/images/capybara.png");
@@ -44,10 +47,55 @@ pub fn App() -> Element {
 
     // Autor: Luise
     rsx! {
-            // bindet assets ein
-            document::Link {
-                rel: "stylesheet",
-                href: asset!("/assets/main.css")
+        // bindet assets ein
+        document::Link {
+            rel: "stylesheet",
+            href: asset!("/assets/main.css")
+        }
+
+        header {
+            class: "header",
+            img { class: "capybara", src: CAPYBARA_IMG, alt: "Capybara" }
+            h1 { "CapyBeans" }
+        }
+
+        // Autor: Divjot
+        // Navigation
+        nav {
+            button {
+                onclick: move |_| {
+                    app_state.set(AppState :: Dashboard);
+                },
+                "Dashboard"
+            }
+
+            button {
+                onclick: move |_| {
+                    app_state.set(AppState :: HabitTracker);
+                },
+                ListChecks { size: 18 }
+                span { "Habit Tracker" }
+            }
+
+            button {
+                onclick: move |_| {
+                    app_state.set(AppState :: Kalendar);
+                },
+                "Calendar"
+            }
+
+            button {
+                onclick: move |_| {
+                    app_state.set(AppState :: Journal);
+                },
+                "Journal"
+            }
+
+            button {
+                onclick: move |_| {
+                    app_state.set(AppState :: ToDo);
+                },
+                "ToDo"
             }
 
             if session().is_none() {
@@ -141,10 +189,14 @@ pub fn App() -> Element {
                         Calendar {}
                     },
 
-                    AppState :: ToDo => rsx! {
-                        h2 {"ToDo"}
-                        p {"Capybara will help you add ToDo"}
-                    },
+                AppState :: Journal => rsx! {
+                    Journal {}
+                },
+
+                AppState :: ToDo => rsx! {
+                    h2 {"ToDo"}
+                    p {"Capybara will help you add ToDo"}
+                },
 
                 AppState :: Profile => rsx! {
                     Profile { show_level_up }

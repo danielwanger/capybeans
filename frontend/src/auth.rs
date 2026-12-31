@@ -83,6 +83,14 @@ async fn supabase_auth(
     }
 }
 
+fn is_valid_password(password: &str) -> bool {
+    password.chars().count() >= 8
+        && password.chars().any(|c| c.is_ascii_uppercase())
+        && password.chars().any(|c| c.is_ascii_lowercase())
+        && password.chars().any(|c| c.is_ascii_digit())
+        && password.chars().any(|c| c.is_ascii_punctuation())
+}
+
 pub async fn supabase_logout(access_token: String) {
     let _ = reqwest::Client::new()
         .post(format!(
@@ -99,7 +107,8 @@ pub async fn supabase_logout(access_token: String) {
 pub fn AuthScreen(on_authenticated: EventHandler<AuthSession>) -> Element {
     let mut email = use_signal(String::new);
     let mut password = use_signal(String::new);
-    let mut is_signup = use_signal(|| false);
+    let mut confirm_password = use_signal(String::new);
+    let mut is_signedup = use_signal(|| false);
     let mut loading = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
     let mut notice = use_signal(|| None::<String>);
@@ -108,7 +117,7 @@ pub fn AuthScreen(on_authenticated: EventHandler<AuthSession>) -> Element {
         main { class: "auth-container",
             section { class: "auth-card",
                 h1 { "CapyBeans" }
-                h2 { if is_signup() { "Create your account" } else { "Welcome back" } }
+                h2 { if is_signedup() { "Create your account" } else { "Welcome back" } }
                 p { "Build better habits, one day at a time." }
 
                 label { r#for: "auth-email", "Email address" }
@@ -126,11 +135,35 @@ pub fn AuthScreen(on_authenticated: EventHandler<AuthSession>) -> Element {
                 input {
                     id: "auth-password",
                     r#type: "password",
-                    autocomplete: if is_signup() { "new-password" } else { "current-password" },
+                    autocomplete: if is_signedup() { "new-password" } else { "current-password" },
                     placeholder: "Your password",
                     value: "{password}",
                     oninput: move |e| password.set(e.value()),
                     disabled: loading(),
+                }
+
+                if is_signedup() {
+                    div { class: "password-requirements",
+                        p { "Password requirements:" }
+                        ul {
+                            li { "Please put at least 8 characters" }
+                            li { "Please put one uppercase letter (A-Z)" }
+                            li { "Please put at least one lowercase letter (a-z)" }
+                            li { "Please put at least one number (0-9)" }
+                            li { "Please put at least one special character (e.g. ! @ # $)" }
+                        }
+                    }
+
+                    label { r#for: "confirm-password", "Confirm your password" }
+                    input {
+                        id: "confirm-password",
+                        r#type: "password",
+                        autocomplete: "new-password",
+                        placeholder: "Enter your password again",
+                        value: "{confirm_password}",
+                        oninput: move |e| confirm_password.set(e.value()),
+                        disabled: loading(),
+                    }
                 }
 
                 if let Some(message) = error() {
@@ -146,16 +179,28 @@ pub fn AuthScreen(on_authenticated: EventHandler<AuthSession>) -> Element {
                     onclick: move |_| {
                         let mail = email().trim().to_string();
                         let pass = password();
-                        let signup = is_signup();
+                        let signup_acc = is_signedup();
                         error.set(None);
                         notice.set(None);
                         if mail.is_empty() || pass.is_empty() {
                             error.set(Some("Enter your email and password.".to_string()));
                             return;
                         }
+                        if signup_acc {
+                            if !is_valid_password(&pass) {
+                                error.set(Some(
+                                    "Your password must be at least 8 characters and don't forget uppercase, lowercase, a number and a special character.".to_string()
+                                ));
+                                return;
+                            }
+                            if pass != confirm_password() {
+                                error.set(Some("Your Passwords are not matching".to_string()));
+                                return;
+                            }
+                        }
                         loading.set(true);
                         spawn(async move {
-                            match supabase_auth(mail, pass, signup).await {
+                            match supabase_auth(mail, pass, signup_acc).await {
                                 Ok(Some(session)) => on_authenticated.call(session),
                                 Ok(None) => notice.set(Some(
                                     "Account created. Check your email to confirm it, then log in.".to_string()
@@ -166,7 +211,7 @@ pub fn AuthScreen(on_authenticated: EventHandler<AuthSession>) -> Element {
                         });
                     },
                     if loading() { "Please wait..." }
-                    else if is_signup() { "Create account" }
+                    else if is_signedup() { "Create account" }
                     else { "Log in" }
                 }
 
@@ -174,12 +219,13 @@ pub fn AuthScreen(on_authenticated: EventHandler<AuthSession>) -> Element {
                     class: "auth-toggle",
                     disabled: loading(),
                     onclick: move |_| {
-                        is_signup.set(!is_signup());
+                        is_signedup.set(!is_signedup());
                         error.set(None);
                         notice.set(None);
+                        confirm_password.set(String::new());
                     },
-                    if is_signup() { "Already have an account? Log in" }
-                    else { "New to CapyBeans? Create an account" }
+                    if is_signedup() { "You've already met Capybara? Come back" }
+                    else { "New to CapyBeans? Join the family!" }
                 }
             }
         }

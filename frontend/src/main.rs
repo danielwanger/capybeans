@@ -1,5 +1,6 @@
 mod calendar_logic;
 mod calendars;
+mod config;
 mod habit_tracker;
 mod pop_up_module;
 mod profile;

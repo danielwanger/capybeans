@@ -1,3 +1,4 @@
+use crate::config::{ENTRIES_URL, HABITS_URL, PROFILE_URL, TEST_USER_ID};
 use crate::profile_logic::{
     calculate_level, calculate_level_progress, total_beans_required_for_level,
 };
@@ -7,12 +8,6 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::{Bean, CalendarDays, CircleCheck, Star};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-
-const PROFILE_URL: &str = "http://127.0.0.1:3000/api/profiles";
-const ENTRIES_URL: &str = "http://127.0.0.1:3000/api/habits_entries";
-const HABIT_URL: &str = "http://127.0.0.1:3000/api/habits";
-// Testuser für Prod, da noch kein Login
-const TEST_USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
 
 #[derive(Debug, Clone, Deserialize)]
 struct ProfileData {
@@ -71,7 +66,7 @@ fn StatTile(icon: Element, label: String, value: String) -> Element {
 pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
     let profile = use_resource(|| load::<ProfileData>(PROFILE_URL));
     let entries = use_resource(|| load::<Vec<Entry>>(ENTRIES_URL));
-    let habits = use_resource(|| load::<Vec<HabitName>>(HABIT_URL));
+    let habits = use_resource(|| load::<Vec<HabitName>>(HABITS_URL));
 
     // Kopie, damit nicht auf geliehenen Daten arbeiten (siehe Ownership)
     let profile_data = profile.read().clone();

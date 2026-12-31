@@ -345,6 +345,11 @@ p {
     }
 }
 
+/* Streak */
+.streak {
+    font-weight: bold;
+}
+
 /* Habit tracker */
 .habit-tracker {
     display: flex;

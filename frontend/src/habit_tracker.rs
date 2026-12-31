@@ -106,12 +106,12 @@ async fn save_entry(
         })
         .send()
         .await
-        .map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?
+        .map_err(|e| format!("Saving failed: {e}"))?
         .error_for_status()
-        .map_err(|e| format!("Serverfehler beim Speichern: {e}"))?
+        .map_err(|e| format!("Server error while saving: {e}"))?
         .json::<SaveHabitEntryResponse>()
         .await
-        .map_err(|e| format!("Antwort konnte nicht gelesen werden: {e}"))
+        .map_err(|e| format!("Could not read the response: {e}"))
 }
 
 // Logik der Haken in eine Funktion ausgelagert
@@ -210,14 +210,14 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     let entries = use_resource(|| async {
         let response = reqwest::get(format!("{API_URL_ENTRY}?user_id={USER_ID}"))
             .await
-            .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
+            .map_err(|e| format!("Request failed: {e}"))?
             .error_for_status()
-            .map_err(|e| format!("Serverfehler: {e}"))?;
+            .map_err(|e| format!("Server error: {e}"))?;
 
         response
             .json::<Vec<HabitEntry>>()
             .await
-            .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))
+            .map_err(|e| format!("Could not read the JSON: {e}"))
     });
 
     // Map mit Schlüssel (habit_id, date) und Wert true/false für direkten Zugriff
@@ -351,7 +351,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
         }
 
         Some(Err(error)) => rsx! {
-            p { "Fehler beim Laden: {error}" }
+            p { "Failed to load habits: {error}" }
         },
 
         None => rsx! {
@@ -384,7 +384,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
             // Navigation für die Woche (von Mo bis So) mit Pfeilen
             div { class: "weeknav",
                 button { onclick: move |_| week_offset -= 1, ArrowLeft { size: 18 } }
-                span {"{monday.format(\"%d.%m.%Y\")} - {sunday.format(\"%d.%m.%Y\")}"}
+                span {"{monday.format(\"%Y-%m-%d\")} - {sunday.format(\"%Y-%m-%d\")}"}
                 button { onclick: move |_| week_offset += 1, ArrowRight { size: 18 } }
             }
 
@@ -413,7 +413,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                             class: "pop-heading",
                             div {
                                 h2 { "Remove check mark?" }
-                                p { "Do you really want to mark the entry from {date.format(\"%d.%m.%Y\")} as not done?" }
+                                p { "Do you really want to mark the entry from {date.format(\"%Y-%m-%d\")} as not done?" }
                             }
                         }
 

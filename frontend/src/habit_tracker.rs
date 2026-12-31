@@ -122,7 +122,7 @@ async fn save_entry(
         .map_err(|e| format!("Antwort konnte nicht gelesen werden: {e}"))
 }
 
-// Logik der Haken in eine Funktion ausgelagert
+#[allow(clippy::too_many_arguments)]
 fn toggle_entry(
     id: i64,
     date: NaiveDate,

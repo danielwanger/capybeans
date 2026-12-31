@@ -18,13 +18,13 @@ pub struct AuthConfig {
 #[derive(Clone, Debug)]
 pub struct AuthenticatedUser {
     pub user_id: Uuid,
-    pub email: Option<String>,
+    //pub email: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
 struct SupabaseUser {
     id: Uuid,
-    email: Option<String>,
+    _email: Option<String>,
 }
 
 pub async fn require_auth(
@@ -73,7 +73,7 @@ pub async fn require_auth(
 
     request.extensions_mut().insert(AuthenticatedUser {
         user_id: user.id,
-        email: user.email,
+        //email: user.email,
     });
 
     next.run(request).await

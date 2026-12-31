@@ -2,29 +2,23 @@ use crate::{
     authorization::{AuthConfig, AuthenticatedUser, require_auth},
     db::{calendar, habits, habits_entries, profiles},
 };
-use axum::{
-    Extension, Json, Router,
-    extract::{Query, State},
-    http::StatusCode,
-    middleware,
-    routing::get,
-};
+use axum::{Extension, Json, Router, extract::State, http::StatusCode, middleware, routing::get};
 use chrono::naive;
 use serde::Deserialize;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-#[derive(Deserialize)]
-struct UserQuery {
+//#[derive(Deserialize)]
+/* struct UserQuery {
     user_id: Uuid,
-}
+} */
 
-#[derive(Debug, Deserialize)]
-struct CreateHabitRequest {
+/*#[derive(Debug, Deserialize)]
+ struct CreateHabitRequest {
     name: String,
     description: Option<String>,
 }
-
+ */
 //Deserialize von JSON zu Rustfelder
 #[derive(Deserialize)]
 struct RequestHabitEntry {

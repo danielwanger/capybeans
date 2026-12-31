@@ -4,7 +4,7 @@ mod rewards;
 mod route;
 
 use authorization::AuthConfig;
-use axum::http::{HeaderValue, Method, header};
+use axum::http::{Method, header};
 use sqlx::postgres::PgPoolOptions;
 use tower_http::cors::{Any, CorsLayer};
 

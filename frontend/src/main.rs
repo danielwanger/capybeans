@@ -1,10 +1,12 @@
 mod calendar_logic;
 mod calendars;
+mod config;
 mod habit_tracker;
 mod journal;
 mod pop_up_module;
 mod profile;
 mod profile_logic;
+mod stats;
 
 //  Autor: Luise
 use crate::calendars::Calendar;

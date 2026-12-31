@@ -231,7 +231,7 @@ pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
             }
             StatTile {
                 icon: rsx! {CircleCheck {size: 28} },
-                label: "Abgeschlossene Habits",
+                label: "Abgeschlossene Habit-Einheiten",
                 value: " {completed_habits} "
             }
             StatTile {

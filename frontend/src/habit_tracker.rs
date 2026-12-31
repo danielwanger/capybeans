@@ -1,4 +1,5 @@
 // Datelike ist ein Trait (liefert Methoden wie year(), month(), day(), weekday() für jeden Typ, der es implementiert)
+use crate::auth::AuthSession;
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{ArrowLeft, ArrowRight, Check, Plus, X};
@@ -7,8 +8,8 @@ use std::collections::{HashMap, HashSet};
 
 const API_URL: &str = "http://127.0.0.1:3000/api/habits";
 const API_URL_ENTRY: &str = "http://127.0.0.1:3000/api/habits_entries";
-const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
-const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; // DAYS als globales Array für den thead der Matrix
+// const USER_ID: &str = "f5e38787-7b80-44cd-94e8-0b0a7c8632ff";
+const DAYS: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; // DAYS als globales Array für den thead der Matrix
 const BEANS_PER_CHECK: usize = 3;
 
 const CAPYBARA_NORMAL: Asset = asset!("/assets/images/capybara_whole_body.png");
@@ -26,21 +27,26 @@ struct Habit {
 }
 #[derive(Debug, Serialize)]
 struct CreateHabitRequest {
-    user_id: String,
+    // user_id: String,
     name: String,
     description: Option<String>,
 }
 
 // Create one habit for the configured user.
-async fn create_habit(name: String, description: Option<String>) -> Result<Habit, String> {
+async fn create_habit(
+    access_token: String,
+    name: String,
+    description: Option<String>,
+) -> Result<Habit, String> {
     let payload = CreateHabitRequest {
-        user_id: USER_ID.to_string(),
+        //user_id: USER_ID.to_string(),
         name,
         description,
     };
 
     let response = reqwest::Client::new()
         .post(API_URL)
+        .bearer_auth(access_token)
         .json(&payload)
         .send()
         .await
@@ -67,7 +73,7 @@ struct HabitEntry {
 // Format der Anfrage
 #[derive(Debug, Serialize)]
 struct SaveHabitEntryRequest {
-    user_id: String,
+    //user_id: String,
     habit_id: i64,
     entry_date: NaiveDate,
     completed: bool,
@@ -92,14 +98,16 @@ struct SaveHabitEntryResponse {
 
 // HTTP-Post Request fürs Speichern eines Eintrags (true oder false)
 async fn save_entry(
+    access_token: String,
     habit_id: i64,
     date: NaiveDate,
     completed: bool,
 ) -> Result<SaveHabitEntryResponse, String> {
     reqwest::Client::new()
         .post(API_URL_ENTRY)
+        .bearer_auth(access_token)
         .json(&SaveHabitEntryRequest {
-            user_id: USER_ID.to_string(),
+            //user_id: USER_ID.to_string(),
             habit_id,
             entry_date: date,
             completed,
@@ -114,11 +122,12 @@ async fn save_entry(
         .map_err(|e| format!("Could not read the response: {e}"))
 }
 
-// Logik der Haken in eine Funktion ausgelagert
+#[allow(clippy::too_many_arguments)]
 fn toggle_entry(
     id: i64,
     date: NaiveDate,
     new_val: bool,
+    access_token: String,
     mut overrides: Signal<HashMap<(i64, NaiveDate), bool>>,
     mut saving: Signal<HashSet<(i64, NaiveDate)>>,
     mut error: Signal<Option<String>>,
@@ -133,7 +142,7 @@ fn toggle_entry(
     let prev_val = overrides.write().insert((id, date), new_val); // alter Wert
     spawn(async move {
         // Aufgabe im Hintergrund
-        match save_entry(id, date, new_val).await {
+        match save_entry(access_token, id, date, new_val).await {
             Ok(response) => {
                 if response.leveled_up {
                     show_level_up.set(true);
@@ -157,6 +166,8 @@ fn toggle_entry(
 
 #[component]
 pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
+    let session = use_context::<Signal<Option<AuthSession>>>();
+    let access_token = session().map(|auth| auth.access_token);
     // Komponente als Abonnent der Signale => automatische Aktualisierung der UI bei Änderung der Signale
     // use_signal ist ein Hook, der die Komponente bei veränderten Wert neu rendert
     let mut show_pop = use_signal(|| false);
@@ -171,7 +182,8 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     let overrides = use_signal(HashMap::<(i64, NaiveDate), bool>::new);
     // Zellen (habit_id, date), die gerade gespeichert werden und gesperrt sind (Schlüssel wie bei overrides)
     let saving = use_signal(HashSet::<(i64, NaiveDate)>::new);
-    let error = use_signal(|| None::<String>);
+    //let error = use_signal(|| None::<String>);
+    let mut error = use_signal(|| None::<String>);
     // Zelle (habit_id, date), deren Haken entfernt werden soll
     let mut confirm_uncheck = use_signal(|| None::<(i64, NaiveDate)>);
 
@@ -185,8 +197,14 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     // Lädt Habits vom Backend und sendet HTTP-Anfrage an das Backend
     let habits = use_resource(move || {
         let _ = refresh_habits(); // reines Abonnieren, Wert wird verworfen
+        let token = session().map(|auth| auth.access_token);
         async move {
-            let response = reqwest::get(format!("{API_URL}?user_id={USER_ID}"))
+            //let response = reqwest::get(format!("{API_URL}?user_id={USER_ID}"))
+            let token = token.ok_or_else(|| "Please log in again.".to_string())?;
+            let response = reqwest::Client::new()
+                .get(API_URL)
+                .bearer_auth(token)
+                .send()
                 .await
                 .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?;
 
@@ -207,17 +225,26 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
     });
 
     // GET Request, JSON wird in Vec<HabitEntry> umgewandelt
-    let entries = use_resource(|| async {
-        let response = reqwest::get(format!("{API_URL_ENTRY}?user_id={USER_ID}"))
-            .await
-            .map_err(|e| format!("Request failed: {e}"))?
-            .error_for_status()
-            .map_err(|e| format!("Server error: {e}"))?;
+    //let entries = use_resource(|| async {
+    //let response = reqwest::get(format!("{API_URL_ENTRY}?user_id={USER_ID}"))
+    let entries = use_resource(move || {
+        let token = session().map(|auth| auth.access_token);
+        async move {
+            let token = token.ok_or_else(|| "Please log in again.".to_string())?;
+            let response = reqwest::Client::new()
+                .get(API_URL_ENTRY)
+                .bearer_auth(token)
+                .send()
+                .await
+                .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
+                .error_for_status()
+                .map_err(|e| format!("Serverfehler: {e}"))?;
 
-        response
-            .json::<Vec<HabitEntry>>()
-            .await
-            .map_err(|e| format!("Could not read the JSON: {e}"))
+            response
+                .json::<Vec<HabitEntry>>()
+                .await
+                .map_err(|e| format!("JSON konnte nicht gelesen werden: {e}"))
+        }
     });
 
     // Map mit Schlüssel (habit_id, date) und Wert true/false für direkten Zugriff
@@ -307,6 +334,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                     {week.iter().map(|d| { // innere Schleife: sieben Tage
                                         let id = habit.id;
                                         let date = *d;
+                                        let token_for_save = access_token.clone();
                                         let on = is_done(id, date);
                                         let busy = saving.read().contains(&(id, date)); // true, wenn Zelle gerade speichert
                                         rsx! {
@@ -318,7 +346,12 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                                         if on {
                                                             confirm_uncheck.set(Some((id, date)));
                                                         } else {
-                                                            toggle_entry(id, date, true, overrides, saving, error, show_level_up); // overrides, saving und error werden als Copy-Wert weitergereicht
+                                                            //toggle_entry(id, date, true, overrides, saving, error, show_level_up); // overrides, saving und error werden als Copy-Wert weitergereicht
+                                                            if let Some(token) = token_for_save.clone() {
+                                                                toggle_entry(id, date, true, token, overrides, saving, error, show_level_up);
+                                                                } else {
+                                                                    error.set(Some("Please log in again.".to_string()));
+                                                                }
                                                         }
                                                     },
                                                     if on { Check { size: 16 } }
@@ -358,7 +391,7 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                 p { "Habits werden geladen..." }
         },
     };
-
+    let token_for_confirm = access_token.clone();
     rsx! {
         section {
             class: "habit-tracker",
@@ -397,7 +430,6 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
             }
 
             {habit_list}
-
             if let Some((id, date)) = confirm_uncheck() {
                 // nutzt schon vorhandene Klassen
                 div {
@@ -430,7 +462,12 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
                                 class: "primary-button",
                                 onclick: move |_| {
                                     confirm_uncheck.set(None);
-                                    toggle_entry(id, date, false, overrides, saving, error, show_level_up);
+                                    //toggle_entry(id, date, false, overrides, saving, error, show_level_up);
+                                    if let Some(token) = token_for_confirm.clone() {
+                                        toggle_entry(id, date, false, token, overrides, saving, error, show_level_up);
+                                    } else {
+                                        error.set(Some("Please log in again.".to_string()));
+                                    }
                                 },
                                 "Yes, remove."
                             }
@@ -530,9 +567,15 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
 
                                         is_saving.set(true);
                                         save_error.set(None);
+                                        let token = access_token.clone();
 
                                         spawn(async move {
-                                            match create_habit(name, description).await {
+                                            //match create_habit(name, description).await {
+                                    let result = match token {
+                                                Some(token) => create_habit(token, name, description).await,
+                                                None => Err("Please log in again.".to_string()),
+                                            };
+                                            match result {
                                                 Ok(_created_habit) => {
                                                     habit_name.set(String::new());
                                                     habit_description.set(String::new());

@@ -26,7 +26,7 @@ pub fn count_completed(entries: &[Entry], today: NaiveDate) -> usize {
     count
 }
 
-/// Zählt alle Tagen mit mindestens einen abgeschlossenen Habit
+/// Zählt alle Tagen mit mindestens einem abgeschlossenen Habit
 pub fn count_active_days(entries: &[Entry], today: NaiveDate) -> usize {
     let mut days = HashSet::new();
 

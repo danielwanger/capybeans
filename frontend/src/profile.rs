@@ -6,6 +6,7 @@ use chrono::{DateTime, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Bean, CalendarDays, CircleCheck, Star};
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 
 const PROFILE_URL: &str = "http://127.0.0.1:3000/api/profiles";
 const ENTRIES_URL: &str = "http://127.0.0.1:3000/api/habits_entries";
@@ -30,43 +31,16 @@ struct HabitName {
     name: String,
 }
 
-/// Lädt Profil vom Backend, Fehler auf jeder Ebene des Requests
-async fn load_profile() -> Result<ProfileData, String> {
-    let url = format!("{PROFILE_URL}?user_id={TEST_USER_ID}");
+/// Lädt Daten vom Backend und wandelt das JSON in den Typ T um
+async fn load<T: DeserializeOwned>(base_url: &str) -> Result<T, String> {
+    let url = format!("{base_url}?user_id={TEST_USER_ID}");
 
     reqwest::get(&url)
         .await
         .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
         .error_for_status()
         .map_err(|e| format!("Serverfehler: {e}"))?
-        .json::<ProfileData>()
-        .await
-        .map_err(|e| format!("JSON konnte nicht gelesen werden: {e:?}"))
-}
-
-/// Lädt Habiteinträge vom Backend
-async fn load_entries() -> Result<Vec<Entry>, String> {
-    let url = format!("{ENTRIES_URL}?user_id={TEST_USER_ID}");
-
-    reqwest::get(&url)
-        .await
-        .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
-        .error_for_status()
-        .map_err(|e| format!("Serverfehler: {e}"))?
-        .json::<Vec<Entry>>()
-        .await
-        .map_err(|e| format!("JSON konnte nicht gelesen werden: {e:?}"))
-}
-
-async fn load_habits() -> Result<Vec<HabitName>, String> {
-    let url = format!("{HABIT_URL}?user_id={TEST_USER_ID}");
-
-    reqwest::get(&url)
-        .await
-        .map_err(|e| format!("Anfrage fehlgeschlagen: {e}"))?
-        .error_for_status()
-        .map_err(|e| format!("Serverfehler: {e}"))?
-        .json::<Vec<HabitName>>()
+        .json::<T>()
         .await
         .map_err(|e| format!("JSON konnte nicht gelesen werden: {e:?}"))
 }
@@ -95,9 +69,9 @@ fn StatTile(icon: Element, label: String, value: String) -> Element {
 
 #[component]
 pub fn Profile(mut show_level_up: Signal<bool>) -> Element {
-    let profile = use_resource(load_profile);
-    let entries = use_resource(load_entries);
-    let habits = use_resource(load_habits);
+    let profile = use_resource(|| load::<ProfileData>(PROFILE_URL));
+    let entries = use_resource(|| load::<Vec<Entry>>(ENTRIES_URL));
+    let habits = use_resource(|| load::<Vec<HabitName>>(HABIT_URL));
 
     // Kopie, damit nicht auf geliehenen Daten arbeiten (siehe Ownership)
     let profile_data = profile.read().clone();

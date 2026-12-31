@@ -1,3 +1,5 @@
+use chrono::NaiveDate;
+
 const BASE_BEANS: i32 = 100;
 const BEANS_INCREMENT_PER_LEVEL: i32 = 50;
 
@@ -28,6 +30,29 @@ pub fn beans_for_completed_habit() -> i32 {
 
 pub fn add_beans(current_beans: i32, bean_change: i32) -> i32 {
     (current_beans.max(0) + bean_change).max(0)
+}
+
+#[allow(dead_code)] // nur provisorisch, weil sonst lässt mich clippy nicht committen
+pub fn calculate_streak(days: &[NaiveDate], today: NaiveDate) -> i32 {
+    let Some(&latest) = days.first() else {
+        return 0; // wenn days leer ist
+    };
+
+    let no_streak_anymore = (today - latest).num_days() > 1;
+    if no_streak_anymore {
+        return 0;
+    }
+
+    let mut streak = 1;
+    for pair in days.windows(2) {
+        // Slice mit genau 2 Elementen
+        if (pair[0] - pair[1]).num_days() == 1 {
+            streak += 1;
+        } else {
+            break;
+        }
+    }
+    streak
 }
 
 #[cfg(test)]
@@ -72,5 +97,15 @@ mod tests {
         assert_eq!(add_beans(100, 0), 100);
         assert_eq!(add_beans(-10, 3), 3);
         assert_eq!(add_beans(-10, -3), 0);
+    }
+
+    #[test]
+    fn test_calculate_streak() {
+        let d = |day| NaiveDate::from_ymd_opt(2026, 12, day).unwrap();
+        assert_eq!(calculate_streak(&[], d(29)), 0); // noch nichts
+        assert_eq!(calculate_streak(&[d(29), d(28), d(27)], d(29)), 3); // Streak von 3 Tagen
+        assert_eq!(calculate_streak(&[d(28), d(27)], d(29)), 2); // today hat keinen Haken
+        assert_eq!(calculate_streak(&[d(27), d(26)], d(29)), 0); // Tag verpasst
+        assert_eq!(calculate_streak(&[d(29), d(27)], d(29)), 1); // Lücke zwischen Tagen
     }
 }

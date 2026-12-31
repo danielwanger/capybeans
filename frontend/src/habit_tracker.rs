@@ -1,4 +1,5 @@
 // Datelike ist ein Trait (liefert Methoden wie year(), month(), day(), weekday() für jeden Typ, der es implementiert)
+use crate::streak::load_streak;
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{ArrowLeft, ArrowRight, Check, Plus, X};
@@ -220,6 +221,9 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
             .map_err(|e| format!("Could not read the JSON: {e}"))
     });
 
+    // Streak-Variable
+    let loaded_streak = use_resource(|| load_streak(USER_ID));
+
     // Map mit Schlüssel (habit_id, date) und Wert true/false für direkten Zugriff
     let server: HashMap<(i64, NaiveDate), bool> = match &*entries.read() {
         //returned einen Guard, auf dessen Inhalt zugegriffen und ausgeliehen wird
@@ -359,6 +363,11 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
         },
     };
 
+    let current_streak = match &*loaded_streak.read() {
+        Some(Ok(data)) => data.current_streak,
+        _ => 0,
+    };
+
     rsx! {
         section {
             class: "habit-tracker",
@@ -394,6 +403,11 @@ pub fn HabitTracker(mut show_level_up: Signal<bool>) -> Element {
 
             if let Some(Err(e)) = &*entries.read() {
                 p { class: "err", "Einträge konnten nicht geladen werden: {e}" }
+            }
+
+            p {
+                class: "streak",
+                "Streak: {current_streak} Tage"
             }
 
             {habit_list}

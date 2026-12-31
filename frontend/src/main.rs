@@ -5,6 +5,7 @@ mod journal;
 mod pop_up_module;
 mod profile;
 mod profile_logic;
+mod streak;
 
 //  Autor: Luise
 use crate::calendars::Calendar;
